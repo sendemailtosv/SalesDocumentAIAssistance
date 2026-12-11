@@ -1,0 +1,56 @@
+flowchart TD
+    classDef step fill:#FFFFFF,stroke:#006325,color:#213B34
+    classDef dec fill:#D9E8E2,stroke:#213B34,color:#213B34
+    classDef sap fill:#A1CEAD,stroke:#213B34,color:#213B34
+    classDef ask fill:#F5F4F0,stroke:#213B34,color:#213B34
+    classDef ok fill:#006325,stroke:#213B34,color:#FFFFFF
+    classDef err fill:#FDE8E8,stroke:#B00020,color:#7A0010
+
+    S["User: Create a sales order<br/>LLM intent create_sales_order<br/>entities merged and validated - order_flow.merge_entities"]:::step
+    S --> M{"order mode"}:::dec
+    M -->|"always quotation mode<br/>order type ZOR needs a quotation<br/>direct option removed from the chat<br/>direct code kept - SAP_DIRECT_ORDER_ENABLED=false"| Q0
+    N0["Customer, material, quantity given but no quotation:<br/>assistant says orders of type ZOR are created from a quotation"]:::ask
+    M -.-> N0
+
+    Q0{"quotation number given?"}:::dec
+    Q0 -->|no| QA["ASK: Which quotation is the order for?<br/>required for order type ZOR"]:::ask
+    QA --> QR["user replies with the quotation number<br/>simple answer parsed without AI"]:::step
+    QR --> CK
+    Q0 -->|yes| CK
+
+    subgraph CHECK["Checked immediately when the quotation number is given - _check_quotation"]
+        CK["GET API_SALES_QUOTATION_SRV<br/>A_SalesQuotation(id)/to_Item<br/>destination S4HANA"]:::sap
+        CK --> CKD{"readable with items?"}:::dec
+        CKD -->|"no: service not active, quotation not found,<br/>no items, not authorized, other error"| STOP["Show plain-language reason plus Technical detail<br/>NOTHING is created<br/>order stays open at confirm<br/>say try again, give another quotation number, or cancel"]:::err
+        CKD -->|yes| CU["GET A_SalesQuotation(id) SoldToParty<br/>default customer"]:::sap
+        CU --> OF["GET A_SalesQuotation(id) ZZCDOFA, ZZCDBFA, ZZCDDLV<br/>OFA, BFA and delivery committed dates<br/>SAP_OFA_FIELD, SAP_BFA_FIELD, SAP_DLV_FIELD"]:::sap
+    end
+    STOP -->|try again or new number| CK
+
+    OF --> OD{"quotation has OFA, BFA and<br/>delivery committed dates?"}:::dec
+    OD -->|no| OA["ASK for each missing one: What is the OFA / BFA / delivery committed date?<br/>2026-12-31 or 12/31/2026 or 31 Dec 2026"]:::ask
+    OA --> OP{"valid date?"}:::dec
+    OP -->|no| OA
+    OP -->|yes| SUM
+    OD -->|yes| SUM
+
+    SUM["SUMMARY with defaults<br/>Quotation<br/>Order type ZOR - default<br/>Customer - from the quotation unless the user names one<br/>Sales organization 1000 - default<br/>Purchase order type DE - default<br/>Customer reference - optional, none unless given<br/>OFA committed date - from quotation or typed<br/>Items and prices - copied from the quotation<br/>hint: add a customer reference, optional"]:::ask
+    SUM --> CF{"user reply at confirm"}:::dec
+    CF -->|"no - change something<br/>or text such as sales org 2000,<br/>po type XX, order type YY,<br/>customer reference PO-123, ofa date 2027-01-15,<br/>or an optional custom field: Walmart store no. 123, tax status X"| CH["values merged<br/>a new quotation number is checked again"]:::step
+    CH --> SUM
+    CF -->|"cancel"| CAN["Order cancelled - nothing created"]:::err
+    CF -->|"recent orders request"| SET["order set aside<br/>recent orders answered - chart 04"]:::step
+    CF -->|"yes or try again"| SUB
+
+    subgraph SUBMIT["_submit_order -> odata_processor.create_sales_order"]
+        SUB["re-read quotation items<br/>unit per item = the quotation's unit<br/>if the quotation has none = SAP_ORDER_UNIT TON"]:::sap
+        SUB --> CP["read copy fields from the quotation<br/>ZZCDOFA, ZZCDBFA, ZZCDDLV and SAP_QUOTE_COPY_FIELDS<br/>(values typed by the user replace the copied ones)"]:::sap
+        CP --> CS["GET API_SALES_ORDER_SRV with x-csrf-token fetch<br/>CSRF token and session cookies"]:::sap
+        CS --> PL["Build payload<br/>SalesOrderType ZOR, SalesOrganization 1000,<br/>DistributionChannel, OrganizationDivision, SalesOrderDate,<br/>CustomerPurchaseOrderType DE, SoldToParty,<br/>PurchaseOrderByCustomer optional,<br/>ReferenceSDDocument and category B at header,<br/>ZZCDOFA,<br/>to_Item: SalesOrderItem, ReferenceSDDocument,<br/>ReferenceSDDocumentItem, Material, RequestedQuantity, unit"]:::step
+        PL --> PO["POST API_SALES_ORDER_SRV/A_SalesOrder"]:::sap
+    end
+    PO --> RES{"result"}:::dec
+    RES -->|error| FE["friendly_sap_error<br/>inactive service, segment not found, 400, 401, 403, 5xx<br/>plus Technical detail<br/>draft kept at confirm<br/>say yes or try again to retry, change something, or cancel"]:::err
+    FE --> CF
+    RES -->|success| RB["GET A_SalesOrder(id) expand to_Item<br/>read back what S/4HANA saved"]:::sap
+    RB --> DONE["Done: Sales order number created with reference to quotation<br/>summary and what S/4HANA saved<br/>chips Create a sales order, Check order status"]:::ok

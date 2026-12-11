@@ -1,0 +1,48 @@
+flowchart TD
+    classDef step fill:#FFFFFF,stroke:#006325,color:#213B34
+    classDef dec fill:#D9E8E2,stroke:#213B34,color:#213B34
+    classDef ai fill:#A1CEAD,stroke:#213B34,color:#213B34
+    classDef out fill:#006325,stroke:#213B34,color:#FFFFFF
+    classDef err fill:#FDE8E8,stroke:#B00020,color:#7A0010
+
+    S["POST /chat<br/>message and context"]:::step
+    D0{"context is an unfinished order?<br/>order_flow.clean_context<br/>browser data is validated, never trusted"}:::dec
+    S --> D0
+    D0 -->|yes| CF["_continue_create_flow<br/>chart 03"]:::out
+
+    D0 -->|no| DR{"message is repeat, again, do it again?<br/>context last_message is the previous question<br/>NO AI call"}:::dec
+    DR -->|"yes, and last_message exists"| DR2["run the previous question again"]:::step
+    DR -->|"yes, nothing to repeat"| DR3["There is nothing to repeat yet<br/>plus chips"]:::out
+    DR -->|no| DQ{"quotation list wording?<br/>parse_quote_request - plain regex, NO AI call<br/>latest quote, N quotes, my quotes, created by me,<br/>open or unconverted, no sales order, no follow-up<br/>ignored if it says create or has a 6+ digit number"}:::dec
+    DR2 --> DQ
+    DQ -->|yes| Q["handle_recent_quotations<br/>chart 08"]:::out
+    DQ -->|no| D1{"recent-orders wording?<br/>parse_recent_request - plain regex<br/>NO AI call<br/>needs the word order or orders<br/>and a recent-type word or N days<br/>ignored if it says create, place, add, new<br/>or has a 6+ digit order number"}:::dec
+    D1 -->|yes| R["handle_recent_orders<br/>chart 04"]:::out
+
+    D1 -->|no| D2{"asks for items or details of each order<br/>AND the last reply was a list<br/>context flow recent_list<br/>NO AI call"}:::dec
+    D2 -->|yes| R
+
+    D2 -->|no| AI0["LLM call 1 - extract intent and entities<br/>nlp_processor -> LLMExtractor.extract_sales_order_details"]:::ai
+    subgraph AIBOX["How the AI call works"]
+        direction TB
+        K1["aicore_utils.get_llm<br/>read destination aicore from the Destination service<br/>cached 5 min"]:::ai
+        K2["export AICORE_AUTH_URL, CLIENT_ID, CLIENT_SECRET,<br/>BASE_URL, RESOURCE_GROUP<br/>model name from URL.headers.AICORE_MODEL_NAME<br/>default gpt-4o-mini"]:::ai
+        K3["gen-ai-hub-sdk ChatOpenAI via proxy client gen-ai-hub<br/>OAuth client credentials to SAP AI Core<br/>no API key anywhere in the code"]:::ai
+        K4["langchain-core chain<br/>ChatPromptTemplate then LLM then JsonOutputParser"]:::ai
+        K5["JSON: intent and entities<br/>customer_id, material_code, quantity, order_id,<br/>sales_organization, quote_id, purchase_order_type,<br/>order_type, customer_reference, ofa_date,<br/>days, count, mine, open"]:::ai
+        K1 --> K2 --> K3 --> K4 --> K5
+    end
+    AI0 --> K1
+    K5 --> D3{"AI call failed?"}:::dec
+    D3 -->|yes| E1["friendly_ai_error<br/>busy, cannot sign in, model not found,<br/>timeout, unreadable answer<br/>plus Technical detail"]:::err
+    D3 -->|no| D4{"intent"}:::dec
+    D4 -->|create_sales_order| H1["handle_create_sales_order<br/>chart 03"]:::out
+    D4 -->|check_order_status| H2["handle_check_order_status<br/>chart 05"]:::out
+    D4 -->|list_recent_orders| R
+    D4 -->|list_quotations| Q
+    D4 -->|unknown| D5{"quotation number given<br/>or at least 2 of customer, material, quantity?"}:::dec
+    D5 -->|yes| H1
+    D5 -->|no| H3["Help text and chips<br/>Create a sales order<br/>Show my recent orders<br/>Show open quotations<br/>Check order status"]:::out
+
+    N1["AI is NOT called for:<br/>repeat, quotation-list and recent-orders phrases, item-detail follow-ups,<br/>simple answers while an order is collected<br/>customer, quotation number, date, yes, no, cancel, try again"]:::step
+    N2["AI IS called for:<br/>first message of a new topic, status requests,<br/>free-text changes at the confirm step,<br/>LLM call 2 writes the order-status text"]:::step

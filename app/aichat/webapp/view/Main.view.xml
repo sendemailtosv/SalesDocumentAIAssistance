@@ -1,0 +1,90 @@
+<mvc:View
+    controllerName="sales.assistdestaicore.controller.Main"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    height="100%"
+    displayBlock="true">
+    <!--
+        Layout: the Page does not scroll. The conversation lives in its own ScrollContainer that takes all
+        remaining height, and the prompt box is pinned below it - new messages scroll inside the
+        conversation area instead of pushing the prompt box down.
+        (The previous view is kept in app/aichat/_backup_old_ui/.)
+    -->
+    <App id="appCon">
+        <Page id="chatPage" title="Sales Order Assistant" showHeader="true" enableScrolling="false" class="nucChatPage">
+            <headerContent>
+                <Button icon="sap-icon://refresh" tooltip="Start a new conversation" type="Transparent" press="onNewChat"/>
+                <!-- NEW: shows / hides the "What I can do" panel on the right -->
+                <Button id="helpToggleTop" icon="sap-icon://hint" tooltip="Show or hide what this assistant can do" type="Transparent" press="onToggleHelp"/>
+            </headerContent>
+            <content>
+                <!-- NEW: chat on the left, collapsible "What I can do" panel on the right
+                     (OLD: the chat VBox was the only content; it is now inside this HBox) -->
+                <HBox height="100%" width="100%" renderType="Bare" class="nucLayout">
+                <VBox height="100%" renderType="Bare" class="nucChat">
+                    <layoutData><FlexItemData growFactor="1" minWidth="0"/></layoutData>
+                    <!-- Conversation (scrolls) -->
+                    <ScrollContainer id="chatScroll" vertical="true" horizontal="false" width="100%" class="nucChatScroll">
+                        <VBox id="chatMessages" width="100%" renderType="Bare" class="nucChatMessages"/>
+
+                        <!-- NEW: prompt box sits directly UNDER the last message (inside the scroll area).
+                             The chat auto-scrolls to it after every message and it glows when a reply arrives.
+                             (1.1.0: fixed strip below the chat; 1.1.1: sticky at the bottom edge.) -->
+                        <VBox class="nucComposerWrap" width="100%" renderType="Bare">
+                            <Text text="✎ Your turn - type your message below" class="nucComposerLabel"/>
+                            <HBox id="composerCard" class="nucComposer" alignItems="Center" renderType="Bare">
+                                <TextArea id="userInput" class="nucInput" rows="1" growing="true" growingMaxLines="4"
+                                          valueLiveUpdate="true" width="100%"
+                                          placeholder="✎ Type your message here...  (Enter to send, Shift+Enter for a new line)">
+                                    <layoutData>
+                                        <FlexItemData growFactor="1"/>
+                                    </layoutData>
+                                </TextArea>
+                                <Button id="sendBtn" icon="sap-icon://paper-plane" text="Send" tooltip="Send"
+                                        type="Emphasized" press="onSendRequest" class="nucSend"/>
+                            </HBox>
+                        </VBox>
+                    </ScrollContainer>
+                </VBox>
+
+                <!-- NEW: right side panel, collapsible. Click an example to send it to the assistant. -->
+                <VBox id="helpPanel" height="100%" renderType="Bare" class="nucHelp">
+                    <HBox class="nucHelpHead" alignItems="Center" justifyContent="SpaceBetween" renderType="Bare">
+                        <Title id="helpTitle" text="What I can do" level="H5" class="nucHelpTitle"/>
+                        <Button id="helpToggle" icon="sap-icon://navigation-right-arrow" tooltip="Collapse" type="Transparent"
+                                press="onToggleHelp" class="nucHelpBtn"/>
+                    </HBox>
+                    <ScrollContainer id="helpBody" vertical="true" horizontal="false" height="100%" class="nucHelpBody">
+                        <VBox renderType="Bare" class="nucHelpInner">
+                            <Text text="Click an example to try it." class="nucHelpHint"/>
+
+                            <Text text="Create a sales order" class="nucHelpGroup"/>
+                            <Text text="Step by step, with reference to a quotation. Asks for what is missing and shows a summary to confirm." class="nucHelpText"/>
+                            <Button text="Create a sales order" type="Transparent" press="onExample" class="nucHelpEx"/>
+
+                            <Text text="Check order status" class="nucHelpGroup"/>
+                            <Text text="Status, amounts and dates of an order, explained in plain language (AI)." class="nucHelpText"/>
+                            <Button text="Check order status" type="Transparent" press="onExample" class="nucHelpEx"/>
+
+                            <Text text="Recent orders" class="nucHelpGroup"/>
+                            <Text text="Your latest orders, a date range, and their item details." class="nucHelpText"/>
+                            <Button text="Show my recent orders" type="Transparent" press="onExample" class="nucHelpEx"/>
+                            <Button text="Get me orders from the past 10 days" type="Transparent" press="onExample" class="nucHelpEx"/>
+
+                            <Text text="Quotations" class="nucHelpGroup"/>
+                            <Text text="The latest, your own, or open ones with no sales order yet. Asks which type first (ZQT Quotation, ZQTP Panel Quotation)." class="nucHelpText"/>
+                            <Button text="Show open quotations" type="Transparent" press="onExample" class="nucHelpEx"/>
+                            <Button text="Show the latest quotations" type="Transparent" press="onExample" class="nucHelpEx"/>
+                            <Button text="Show quotations created by me" type="Transparent" press="onExample" class="nucHelpEx"/>
+
+                            <Text text="Good to know" class="nucHelpGroup"/>
+                            <Text text="Say 'repeat' to run your last request again. Use the refresh button at the top to start a new conversation." class="nucHelpText"/>
+                        </VBox>
+                    </ScrollContainer>
+                </VBox>
+                </HBox>
+            </content>
+        </Page>
+    </App>
+</mvc:View>

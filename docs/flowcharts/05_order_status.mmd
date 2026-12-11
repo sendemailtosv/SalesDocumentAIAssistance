@@ -1,0 +1,16 @@
+flowchart TD
+    classDef step fill:#FFFFFF,stroke:#006325,color:#213B34
+    classDef dec fill:#D9E8E2,stroke:#213B34,color:#213B34
+    classDef sap fill:#A1CEAD,stroke:#213B34,color:#213B34
+    classDef ok fill:#006325,stroke:#213B34,color:#FFFFFF
+    classDef err fill:#FDE8E8,stroke:#B00020,color:#7A0010
+
+    S["User: Check status of order 3000000030<br/>LLM call 1 returns intent check_order_status and order_id"]:::step
+    S --> D{"order id found?"}:::dec
+    D -->|no| ASK["Please provide the order ID<br/>example: Check status of order SO12345"]:::step
+    D -->|yes| G["GET API_SALES_ORDER_SRV/A_SalesOrder(id) expand to_Item<br/>destination S4HANA<br/>CSRF is not needed for reads"]:::sap
+    G --> R{"HTTP result"}:::dec
+    R -->|"not 200"| E["friendly_sap_error<br/>404 only means no record of that order<br/>401 sign-in, 403 authorization, 5xx try later<br/>plus Technical detail line"]:::err
+    R -->|200| L["LLM call 2 - SAP AI Core via destination aicore<br/>order_status_human_readable<br/>writes the status as a short plain e-mail style message"]:::sap
+    L --> Q["Python appends the referenced quotation<br/>from header ReferenceSDDocument, else from the items<br/>Referenced quotation 20000123<br/>or Referenced document when the category is not B<br/>empty or all-zero references are ignored<br/>not left to the model's wording"]:::step
+    Q --> OUT["ChatbotResponse with message and data<br/>chip: Show order details - /data in the UI<br/>shows sales order, organization, channel, sold-to, net amount, delivery status"]:::ok

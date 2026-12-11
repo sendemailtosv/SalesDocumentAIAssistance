@@ -1,0 +1,41 @@
+flowchart TD
+    classDef step fill:#FFFFFF,stroke:#006325,color:#213B34
+    classDef dec fill:#D9E8E2,stroke:#213B34,color:#213B34
+    classDef sap fill:#A1CEAD,stroke:#213B34,color:#213B34
+    classDef ask fill:#F5F4F0,stroke:#213B34,color:#213B34
+    classDef ok fill:#006325,stroke:#213B34,color:#FFFFFF
+    classDef err fill:#FDE8E8,stroke:#B00020,color:#7A0010
+
+    S["Examples<br/>get me recent sales order details<br/>get my recent order<br/>get me orders from past 10 days<br/>my last 3 orders, orders this week, orders today,<br/>what did I order lately<br/>get the item details of each of the above orders"]:::step
+    S --> P["recent_orders.build_request<br/>days: past or last N days, week 7, month 30, today 0 - max 365<br/>count: last or latest N orders<br/>singular recent order = 1 order shown in full<br/>no number = newest 5, a date range lists up to 50<br/>mine: the words my, mine or I<br/>items: the word item or details of each, every, all - max 10 orders"]:::step
+    P --> MY{"mine?"}:::dec
+
+    MY -->|yes| I1["identity_utils.sap_user_of<br/>1 read e-mail claim from the user's JWT"]:::step
+    I1 --> I2["2 Destination service: Identity_Authentication_Connectivity_IDS<br/>URL https://tenant.accounts.ondemand.com/scim"]:::sap
+    I2 --> I3["3 GET scim/Users?filter=emails.value eq e-mail<br/>4 take userName, upper-case<br/>cached 1 hour"]:::sap
+    I3 --> ID{"user id found?"}:::dec
+    ID -->|yes| QF["filter CreatedByUser eq user id<br/>reply says created by USERID"]:::step
+    ID -->|"no, fallback"| FB{"S4HANA destination uses<br/>principal propagation?"}:::dec
+    FB -->|no, basic| QF2["filter by the destination's technical user"]:::step
+    FB -->|yes| QF3["no creator filter<br/>reply notes: could not determine your SAP user id,<br/>these are the orders S/4HANA lets you see"]:::step
+    MY -->|no| Q
+
+    QF --> Q
+    QF2 --> Q
+    QF3 --> Q
+
+    Q["odata_processor.get_recent_sales_orders - destination S4HANA<br/>GET A_SalesOrder<br/>select SalesOrder, SalesOrderType, SoldToParty, CreationDate, CreatedByUser,<br/>TotalNetAmount, TransactionCurrency, OverallSDProcessStatus, OverallDeliveryStatus<br/>orderby CreationDate desc, SalesOrder desc<br/>top N, inlinecount allpages<br/>filter CreationDate ge start of day N days ago, and CreatedByUser<br/>expand to_Item when item details are wanted"]:::sap
+    Q --> R{"result"}:::dec
+    R -->|error| E["friendly_sap_error - read the recent sales orders<br/>plus Technical detail"]:::err
+    R -->|empty| EM["I couldn't find any sales orders, with the period and user"]:::ask
+    R -->|orders| SH{"how many and what was asked?"}:::dec
+
+    SH -->|"single latest order<br/>no item flag"| ONE["GET A_SalesOrder(id) expand to_Item"]:::sap
+    ONE --> DET["Detail message<br/>customer, created date and user, sales organization,<br/>order value, processing and delivery status,<br/>Referenced quotation or document<br/>items with quantity, unit and amount"]:::ok
+    SH -->|"list"| LST["List, newest first<br/>number - customer - date - value - delivery status<br/>showing the newest N of M<br/>one line per order"]:::ok
+    SH -->|"list with items"| LI["Each order line followed by its item lines<br/>item - material - quantity unit - amount"]:::ok
+
+    LST --> CH["chips: Get the item details of each of these orders<br/>Status of order number for the first three"]:::step
+    LST --> CTX["context flow recent_list - days, count, mine<br/>returned to the UI"]:::step
+    CTX -.->|"next message: item details of each of the above orders<br/>same scope is re-run with items - no AI call"| P
+    CH -.-> P

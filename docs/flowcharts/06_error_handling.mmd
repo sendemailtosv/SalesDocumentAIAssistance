@@ -1,0 +1,36 @@
+flowchart TD
+    classDef step fill:#FFFFFF,stroke:#006325,color:#213B34
+    classDef dec fill:#D9E8E2,stroke:#213B34,color:#213B34
+    classDef err fill:#FDE8E8,stroke:#B00020,color:#7A0010
+    classDef ok fill:#006325,stroke:#213B34,color:#FFFFFF
+
+    S["Something fails"]:::err
+    S --> W{"where?"}:::dec
+
+    W -->|"S/4HANA call"| F["friendly_sap_error - service/error_messages.py<br/>sentence in plain language plus Technical detail line"]:::step
+    F --> F1{"cause"}:::dec
+    F1 -->|"No service found for namespace, name API_..."| M1["The S/4HANA service API_... is not active<br/>ask the SAP team to activate it in /IWFND/MAINT_SERVICE"]:::err
+    F1 -->|"quotation was not found or has no items"| M2["I couldn't find that quotation, or it has no items<br/>check the number"]:::err
+    F1 -->|"404 Resource not found for segment X"| M3["Configuration or request-format problem<br/>not something you typed wrong<br/>contact the SAP support team"]:::err
+    F1 -->|"404 while creating"| M4["S/4HANA could not find something the order depends on<br/>for example the service or the referenced document"]:::err
+    F1 -->|"404 while reading"| M5["S/4HANA has no record of it<br/>check the number, sales order not delivery or invoice"]:::err
+    F1 -->|401| M6["S/4HANA did not accept your sign-in<br/>sign out and in again"]:::err
+    F1 -->|403| M7["No permission in S/4HANA<br/>ask your SAP administrator"]:::err
+    F1 -->|400| M8["Some information is not valid<br/>check the values"]:::err
+    F1 -->|"5xx"| M9["S/4HANA ran into a problem<br/>try again in a few minutes"]:::err
+    F1 -->|"timeout"| M10["S/4HANA took too long to respond"]:::err
+    F1 -->|"proxy, connection, Cloud Connector"| M11["Could not reach S/4HANA<br/>Cloud Connector may be down"]:::err
+    F1 -->|"destination, token, principal propagation"| M12["Connection settings are not working<br/>contact the BTP administrator"]:::err
+
+    W -->|"AI Core call"| A["friendly_ai_error"]:::step
+    A --> A1["429 rate limit: AI service busy<br/>401 or 403: cannot sign in, check destination aicore<br/>404 deployment: model or deployment not found<br/>timeout: AI service did not respond in time<br/>bad JSON: could not understand the answer"]:::err
+
+    W -->|"unexpected Python error"| G["friendly_generic_error<br/>something unexpected went wrong, try again<br/>plus Technical detail"]:::err
+
+    W -->|"between browser and backend"| H["UI HTTP map in Main.controller.js<br/>0 cannot reach the service<br/>401 session expired - refresh or sign in<br/>403 no access - ask for role AIChat_User<br/>404 service not found<br/>502 and 503 temporarily unavailable<br/>504 took too long - prevented by destination timeout 120 s<br/>and by the non-blocking /chat endpoint"]:::err
+
+    R["After a failure in the create-order flow<br/>the order stays open at confirm<br/>say try again, yes, change something, a new quotation number, or cancel<br/>try again is recognised - no default help text"]:::ok
+    M1 --> R
+    M2 --> R
+    M3 --> R
+    M4 --> R

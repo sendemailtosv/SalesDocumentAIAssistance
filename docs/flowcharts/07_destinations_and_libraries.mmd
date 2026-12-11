@@ -1,0 +1,59 @@
+flowchart LR
+    classDef code fill:#FFFFFF,stroke:#006325,color:#213B34
+    classDef lib fill:#F5F4F0,stroke:#213B34,color:#213B34
+    classDef dest fill:#D9E8E2,stroke:#213B34,color:#213B34
+    classDef ext fill:#A1CEAD,stroke:#213B34,color:#213B34
+
+    subgraph PY["Python files and the libraries they use"]
+        direction TB
+        P1["main.py<br/>fastapi, pydantic, uvicorn"]:::code
+        P2["security/security_utils.py<br/>sap-xssec, fastapi"]:::code
+        P3["service/chatbot_service.py<br/>order_flow.py, recent_orders.py<br/>error_messages.py - standard library only"]:::code
+        P4["service/nlp_processor.py + integration/llm_utils.py<br/>langchain-core"]:::code
+        P5["integration/aicore_utils.py<br/>generative-ai-hub-sdk"]:::code
+        P6["integration/odata_processor.py<br/>requests"]:::code
+        P7["integration/sap_session.py SAPAuth<br/>requests"]:::code
+        P8["integration/identity_utils.py<br/>requests"]:::code
+        P9["integration/destination_utils.py<br/>requests, HTTPAdapter"]:::code
+        P10["common/config.py<br/>python-dotenv"]:::code
+    end
+
+    subgraph DEST["BTP destinations and services"]
+        direction TB
+        D0["srv-api destination<br/>OAuth2UserTokenExchange, timeout 120000 ms"]:::dest
+        D1["XSUAA<br/>JWT check, service tokens"]:::dest
+        D2["Destination service<br/>destination-configuration API"]:::dest
+        D3["destination aicore<br/>OAuth2ClientCredentials<br/>URL headers: model, resource group, deployment id"]:::dest
+        D4["destination S4HANA<br/>Basic or PrincipalPropagation<br/>ProxyType Internet or OnPremise, sap-client"]:::dest
+        D5["destination Identity_Authentication_Connectivity_IDS<br/>URL .../scim, Basic or OAuth"]:::dest
+        D6["Connectivity service<br/>proxy for OnPremise"]:::dest
+    end
+
+    subgraph EXT["Target systems"]
+        direction TB
+        E1["SAP AI Core<br/>Generative AI Hub<br/>model from AICORE_MODEL_NAME"]:::ext
+        E2["Cloud Connector"]:::ext
+        E3["S/4HANA<br/>API_SALES_ORDER_SRV<br/>API_SALES_QUOTATION_SRV"]:::ext
+        E4["IAS tenant<br/>SCIM Users"]:::ext
+    end
+
+    P1 --> D0
+    P2 --> D1
+    P9 --> D2
+    P5 --> P9
+    P7 --> P9
+    P8 --> P9
+    D2 --> D3
+    D2 --> D4
+    D2 --> D5
+    P5 --> D3
+    D3 --> E1
+    P4 --> E1
+    P7 --> D4
+    P6 --> P7
+    D4 -->|"OnPremise"| D6 --> E2 --> E3
+    D4 -->|"Internet"| E3
+    P8 --> D5 --> E4
+    P3 --> P6
+    P3 --> P4
+    P3 --> P8

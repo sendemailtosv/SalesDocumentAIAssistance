@@ -1,0 +1,30 @@
+flowchart TD
+    classDef step fill:#FFFFFF,stroke:#006325,color:#213B34
+    classDef dec fill:#D9E8E2,stroke:#213B34,color:#213B34
+    classDef sap fill:#A1CEAD,stroke:#213B34,color:#213B34
+    classDef ok fill:#006325,stroke:#213B34,color:#FFFFFF
+    classDef err fill:#FDE8E8,stroke:#B00020,color:#7A0010
+
+    S["User: show 5 quotes, latest quote, quotes created by me,<br/>quotes whose sales order is not yet created"]:::step
+    S --> P["recent_quotes.parse_quote_request - plain regex, no AI call<br/>count N, or 1 for singular latest quote<br/>days from past N days, week, month, today<br/>mine: my, mine, I, created by me<br/>open: open, unconverted, no sales order, not yet created, no follow-up"]:::step
+    P --> B["build_request - defaults and limits<br/>count 5 by default, 10 for open quotations<br/>all of a date range up to 50<br/>details = true when one quotation is asked for"]:::step
+    B --> TY["Quotation type question (all quotation lists)<br/>types from the fixed list SAP_QUOTE_TYPES, default<br/>ZQT Quotation, ZQTP Panel Quotation - no S/4HANA call<br/>SAP_QUOTE_ASK_TYPE = false switches it off"]:::step
+    TY --> TQ{"types found?"}:::dec
+    TQ -->|"list empty"| M
+    TQ -->|"one type, or a type code is in the question"| M
+    TQ -->|"several"| ASK["Assistant lists the types and asks which one<br/>context quote_type_pick, chips = codes and All types"]:::ok
+    ASK --> ANS["User answers: number, code, part of the description, or all types<br/>the code in the filter always comes from the configured list<br/>a different question is handled as a new question"]:::step
+    ANS --> M
+    M{"mine?"}:::dec
+    M -->|yes| U["my_sap_user<br/>IAS userName through destination<br/>Identity_Authentication_Connectivity_IDS<br/>chart 04"]:::sap
+    M -->|no| G
+    U --> G["GET API_SALES_QUOTATION_SRV/A_SalesQuotation<br/>destination S4HANA<br/>select SalesQuotation, type, SoldToParty, CreationDate,<br/>CreatedByUser, TotalNetAmount, currency, OverallSDProcessStatus<br/>orderby CreationDate desc, SalesQuotation desc<br/>top N and inlinecount"]:::sap
+    G --> F["filter, joined with and:<br/>type: SalesQuotationType eq the chosen code, none for all types<br/>open: SAP_QUOTE_OPEN_FILTER<br/>default OverallSDProcessStatus eq A = not yet converted<br/>days: CreationDate ge datetime<br/>mine: CreatedByUser eq the SAP user"]:::step
+    F --> R{"HTTP result"}:::dec
+    R -->|"not 200"| E["friendly_sap_error<br/>service API_SALES_QUOTATION_SRV not active, 400 invalid field,<br/>401, 403, 5xx - plus Technical detail line"]:::err
+    R -->|"200, no rows"| N["I couldn't find any open quotations<br/>that have no sales order yet"]:::ok
+    R -->|"200, one row"| D["detail message: customer, created by and date,<br/>type, net value, status"]:::ok
+    R -->|"200, rows"| L["list message: number, customer, date, value<br/>status shown unless open only<br/>Showing the newest N of total"]:::ok
+    D --> C["chips: Create an order from quotation number<br/>for the first three, and Show open quotations<br/>context flow quote_list plus last_message for repeat"]:::step
+    L --> C
+    C --> O["Create an order from quotation ...<br/>goes to the create-order dialogue, chart 03"]:::ok

@@ -1,0 +1,3 @@
+# Dependencies are declared in pyproject.toml (single source of truth).
+# This file only exists because the Cloud Foundry python_buildpack installs from requirements.txt.
+.

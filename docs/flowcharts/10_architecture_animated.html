@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Sales AI Assistance - Animated Architecture</title>
+<style>
+ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#F5F4F0;color:#213B34}
+ header{background:#213B34;color:#fff;padding:14px 28px}
+ header h1{margin:0;font-size:22px} header p{margin:4px 0 0;font-size:13px;color:#A1CEAD}
+ .wrap{max-width:2200px;margin:0 auto;padding:14px 20px 30px}
+ .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:1px solid #D9E8E2;border-radius:8px;padding:10px 14px;margin-bottom:12px}
+ .bar button,.bar select{font:14px Arial;padding:7px 14px;border:1px solid #006325;border-radius:6px;background:#fff;color:#006325;cursor:pointer}
+ .bar button.main{background:#006325;color:#fff;min-width:96px}
+ .bar button:hover{background:#D9E8E2} .bar button.main:hover{background:#004d1c}
+ .bar label{font-size:13px} .sp{flex:1}
+ .legend span{display:inline-block;width:26px;height:6px;border-radius:3px;vertical-align:middle;margin:0 6px 0 12px}
+ .stage{background:#fff;border:1px solid #D9E8E2;border-radius:8px;padding:6px}
+ #cap{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid #D9E8E2;border-left:8px solid #006325;border-radius:8px;padding:12px 18px;margin-top:12px;min-height:64px}
+ #cap.res{border-left-color:#E07B00}
+ #tag{flex:none;color:#fff;background:#006325;border-radius:14px;padding:4px 12px;font-size:12px;font-weight:bold;letter-spacing:.5px}
+ #cap.res #tag{background:#E07B00}
+ #txt{font-size:17px;line-height:1.45} #n{font-size:12px;color:#777;margin-bottom:2px}
+ #strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+ #strip i{font-style:normal;width:26px;height:26px;border-radius:50%;border:1px solid #A1CEAD;background:#fff;color:#213B34;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+ #strip i.req{border-color:#006325} #strip i.res{border-color:#E07B00}
+ #strip i.done{background:#D9E8E2} #strip i.cur{background:#006325;color:#fff;border-color:#006325}
+ #strip i.cur.res{background:#E07B00;border-color:#E07B00}
+ @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}} .hl{animation:pulse 1s infinite}
+</style></head><body>
+<header><h1>Sales AI Assistance - Solution Architecture (animated)</h1>
+<p>Follow one chat message from the browser to S/4HANA and back. Press Play, or step through with Next / Back.</p></header>
+<div class="wrap">
+ <div class="bar">
+  <label>Scenario <select id="scn"></select></label>
+  <button id="back">&#9664; Back</button>
+  <button id="play" class="main">&#9654; Play</button>
+  <button id="next">Next &#9654;</button>
+  <button id="restart">&#8635; Restart</button>
+  <label>Speed <input id="spd" type="range" min="0.4" max="3" step="0.1" value="1"></label>
+  <span class="sp"></span>
+  <span class="legend"><span style="background:#00A33C"></span>request<span style="background:#E07B00"></span>response / result</span>
+ </div>
+ <div class="stage"><svg id="arch" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block" viewBox="0 0 2160 1000">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#213B34"/></marker></defs>
+<rect width="2160" height="1000" fill="#FFFFFF"/>
+<text x="1080.0" y="32" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="bold" fill="#213B34" text-anchor="middle">Sales AI Assistance - Solution Architecture</text>
+<rect x="60" y="60" width="340" height="70" rx="6" fill="#F5F4F0" stroke="#213B34" stroke-width="1.6"/>
+<text x="230.0" y="90.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Business user</text>
+<text x="230.0" y="108.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">browser - signs in with single sign-on</text>
+<rect x="20" y="160" width="1480" height="590" rx="8" fill="#F7FAF8" stroke="#006325" stroke-width="1.4"/>
+<text x="34" y="182" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">SAP BTP subaccount - Cloud Foundry environment</text>
+<rect x="40" y="190" width="1440" height="150" rx="8" fill="#FBFAF7" stroke="#213B34" stroke-width="1.4"/>
+<text x="54" y="212" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">1. Front end - SAP Build Work Zone and HTML5 content</text>
+<rect x="60" y="225" width="420" height="95" rx="6" fill="#D9E8E2" stroke="#213B34" stroke-width="1.6"/>
+<text x="270.0" y="258.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">SAP Build Work Zone</text>
+<text x="270.0" y="276.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">site and launchpad tile &#x27;AI Assistant&#x27;</text>
+<text x="270.0" y="294.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">role collection AIChat_User</text>
+<rect x="520" y="225" width="460" height="95" rx="6" fill="#D9E8E2" stroke="#213B34" stroke-width="1.6"/>
+<text x="750.0" y="249.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Managed approuter - HTML5 runtime</text>
+<text x="750.0" y="267.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">xs-app.json: /chat -&gt; destination srv-api</text>
+<text x="750.0" y="285.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">other paths -&gt; html5-apps-repo-rt</text>
+<text x="750.0" y="303.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">OAuth2UserTokenExchange, timeout 120 s</text>
+<rect x="1020" y="225" width="440" height="95" rx="6" fill="#D9E8E2" stroke="#213B34" stroke-width="1.6"/>
+<text x="1240.0" y="258.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">HTML5 Application Repository (app-host)</text>
+<text x="1240.0" y="276.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">UI5 app sales.assistdestaicore</text>
+<text x="1240.0" y="294.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">Main.controller.js, manifest.json</text>
+<polyline points="480,272 520,272" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<polyline points="980,272 1020,272" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="40" y="365" width="1440" height="140" rx="8" fill="#FBFAF7" stroke="#213B34" stroke-width="1.4"/>
+<text x="54" y="387" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">2. Back end runtime - Cloud Foundry application (Python)</text>
+<rect x="60" y="395" width="330" height="95" rx="6" fill="#FFFFFF" stroke="#006325" stroke-width="1.6"/>
+<text x="225.0" y="428.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">sales-assist-dest-aicore-srv</text>
+<text x="225.0" y="446.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">python_buildpack, 1 GB, uvicorn</text>
+<text x="225.0" y="464.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">health check GET /health</text>
+<rect x="430" y="395" width="330" height="95" rx="6" fill="#FFFFFF" stroke="#006325" stroke-width="1.6"/>
+<text x="595.0" y="428.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">FastAPI - main.py, security/</text>
+<text x="595.0" y="446.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">POST /chat</text>
+<text x="595.0" y="464.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">require_auth (sap-xssec)</text>
+<rect x="800" y="395" width="330" height="95" rx="6" fill="#FFFFFF" stroke="#006325" stroke-width="1.6"/>
+<text x="965.0" y="428.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Service layer - service/</text>
+<text x="965.0" y="446.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">chatbot_service, order_flow, nlp_processor,</text>
+<text x="965.0" y="464.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">recent_orders, recent_quotes, error_messages</text>
+<rect x="1170" y="395" width="290" height="95" rx="6" fill="#FFFFFF" stroke="#006325" stroke-width="1.6"/>
+<text x="1315.0" y="428.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Integration layer - integration/</text>
+<text x="1315.0" y="446.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">odata_processor, sap_session, identity_utils,</text>
+<text x="1315.0" y="464.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">destination_utils, aicore_utils, llm_utils</text>
+<polyline points="390,442 430,442" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<polyline points="760,442 800,442" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<polyline points="1130,442 1170,442" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="40" y="530" width="1440" height="200" rx="8" fill="#FBFAF7" stroke="#213B34" stroke-width="1.4"/>
+<text x="54" y="552" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">3. BTP services bound to the application (VCAP_SERVICES)</text>
+<rect x="60" y="565" width="300" height="140" rx="6" fill="#F5F4F0" stroke="#213B34" stroke-width="1.6"/>
+<text x="210.0" y="621.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">XSUAA - plan application</text>
+<text x="210.0" y="639.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">scope $XSAPPNAME.User</text>
+<text x="210.0" y="657.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">role template AIChatUser</text>
+<rect x="400" y="565" width="700" height="140" rx="6" fill="#D9E8E2" stroke="#006325" stroke-width="1.6"/>
+<text x="750.0" y="603.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Destination service - plan lite (destinations used by the app)</text>
+<text x="750.0" y="621.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">S4HANA: OnPremise, Basic or PrincipalPropagation, sap-client 100</text>
+<text x="750.0" y="639.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">aicore: OAuth2ClientCredentials, headers model / resource group</text>
+<text x="750.0" y="657.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">Identity_Authentication_Connectivity_IDS: IAS SCIM URL</text>
+<text x="750.0" y="675.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">srv-api: points the approuter to the Python app</text>
+<rect x="1140" y="565" width="320" height="140" rx="6" fill="#F5F4F0" stroke="#213B34" stroke-width="1.6"/>
+<text x="1300.0" y="621.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Connectivity service - plan lite</text>
+<text x="1300.0" y="639.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">on-premise proxy host and port</text>
+<text x="1300.0" y="657.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">(needed for ProxyType OnPremise)</text>
+<rect x="1800" y="160" width="340" height="620" rx="8" fill="#F3F8F4" stroke="#213B34" stroke-width="1.4"/>
+<text x="1814" y="182" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">4. External systems</text>
+<rect x="1820" y="200" width="300" height="105" rx="6" fill="#A1CEAD" stroke="#213B34" stroke-width="1.6"/>
+<text x="1970.0" y="238.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">SAP Cloud Identity Services (IAS)</text>
+<text x="1970.0" y="256.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">login and SSO for Work Zone</text>
+<text x="1970.0" y="274.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">SCIM /scim/Users: e-mail -&gt; userName</text>
+<rect x="1820" y="370" width="300" height="105" rx="6" fill="#A1CEAD" stroke="#213B34" stroke-width="1.6"/>
+<text x="1970.0" y="399.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">SAP AI Core</text>
+<text x="1970.0" y="417.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">Generative AI Hub - LLM</text>
+<text x="1970.0" y="435.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">call 1: intent and entities</text>
+<text x="1970.0" y="453.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">call 2: order status text</text>
+<rect x="1820" y="540" width="300" height="70" rx="6" fill="#A1CEAD" stroke="#213B34" stroke-width="1.6"/>
+<text x="1970.0" y="570.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Cloud Connector</text>
+<text x="1970.0" y="588.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">customer network</text>
+<rect x="1820" y="670" width="300" height="80" rx="6" fill="#A1CEAD" stroke="#213B34" stroke-width="1.6"/>
+<text x="1970.0" y="696.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">S/4HANA</text>
+<text x="1970.0" y="714.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">API_SALES_ORDER_SRV</text>
+<text x="1970.0" y="732.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">API_SALES_QUOTATION_SRV</text>
+<polyline points="1970,610 1970,670" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<polyline points="400,95 1970,95 1970,200" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="520" cy="95" r="11" fill="#006325"/>
+<text x="520" y="99.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="536" y="99.5" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">sign in, SSO (identity provider of the subaccount)</text>
+<polyline points="230,130 230,225" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="230" cy="145" r="11" fill="#006325"/>
+<text x="230" y="149.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="246" y="149.5" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">open the tile</text>
+<polyline points="650,320 650,395" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="650" cy="358" r="11" fill="#006325"/>
+<text x="650" y="362.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="666" y="362.5" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">POST /chat with the user&#x27;s JWT (token exchange)</text>
+<polyline points="600,490 600,515 210,515 210,565" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="400" cy="515" r="11" fill="#006325"/>
+<text x="400" y="519.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="416" y="519.5" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">validate JWT and scope</text>
+<polyline points="1250,490 1250,515 800,515 800,565" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="1030" cy="515" r="11" fill="#006325"/>
+<text x="1030" y="519.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="1046" y="519.5" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">read destinations and service tokens</text>
+<polyline points="1460,442 1820,442" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="1530" cy="442" r="11" fill="#006325"/>
+<text x="1530" y="446.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="1550" y="433" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="bold" fill="#006325" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">aicore</text>
+<text x="1550" y="462" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">LLM calls (BTP destination)</text>
+<polyline points="1400,490 1400,565" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="1400" cy="528" r="11" fill="#006325"/>
+<text x="1400" y="532.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">7</text>
+<text x="1416" y="532.5" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">OData</text>
+<polyline points="1460,635 1530,635 1530,595 1820,595" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="1530" cy="615" r="11" fill="#006325"/>
+<text x="1530" y="619.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">8</text>
+<text x="1550" y="586" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="bold" fill="#006325" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">S4HANA</text>
+<text x="1550" y="614" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">OData, on-premise (BTP destination)</text>
+<polyline points="1460,410 1530,410 1530,252 1820,252" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="1530" cy="330" r="11" fill="#006325"/>
+<text x="1530" y="334.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">9</text>
+<text x="1542" y="243" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="bold" fill="#006325" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">Identity_Authentication_Connectivity_IDS</text>
+<text x="1550" y="271" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">SCIM user lookup (BTP destination)</text>
+<line x1="1790" y1="150" x2="1790" y2="785" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="3 5"/>
+<text x="1790" y="146" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="normal" fill="#8a8a8a" text-anchor="middle">trust boundary</text>
+<rect x="20" y="790" width="960" height="180" rx="8" fill="#FAFAFA" stroke="#8a8a8a" stroke-width="1.4"/>
+<text x="34" y="812" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">Build and deploy - developer machine</text>
+<rect x="40" y="830" width="260" height="110" rx="6" fill="#FFFFFF" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="170.0" y="871.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Source</text>
+<text x="170.0" y="889.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">srv (Python), app (UI5)</text>
+<text x="170.0" y="907.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">mta.yaml, xs-security.json</text>
+<rect x="350" y="830" width="260" height="110" rx="6" fill="#FFFFFF" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="480.0" y="871.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">mbt build -p=cf</text>
+<text x="480.0" y="889.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">packages the app and the UI5 content</text>
+<text x="480.0" y="907.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">into one .mtar archive</text>
+<rect x="660" y="830" width="300" height="110" rx="6" fill="#FFFFFF" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="810.0" y="871.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">cf deploy</text>
+<text x="810.0" y="889.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">creates services, destinations,</text>
+<text x="810.0" y="907.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">the app and the HTML5 content</text>
+<polyline points="300,885 350,885" fill="none" stroke="#213B34" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<polyline points="610,885 660,885" fill="none" stroke="#213B34" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<polyline points="960,885 1010,885 1010,750" fill="none" stroke="#213B34" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="1000" y="780" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="end" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">deploys</text>
+<rect x="1060" y="790" width="1080" height="180" rx="8" fill="#FAFAFA" stroke="#8a8a8a" stroke-width="1.4"/>
+<text x="1074" y="812" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">Design notes</text>
+<text x="1080" y="840" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- No API keys or passwords in the code: credentials live in destinations.</text>
+<text x="1080" y="860" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- The user&#x27;s JWT is forwarded to S/4HANA for principal propagation (Cloud Connector).</text>
+<text x="1080" y="880" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- One SAP session per request; nothing is shared between users.</text>
+<text x="1080" y="900" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- Stateless back end: the browser returns the conversation context with each message.</text>
+<text x="1080" y="920" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- No database or queue; S/4HANA is the system of record.</text>
+<text x="1080" y="940" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- Local run only: AUTH_REQUIRED=false, SAP_LOCAL_TEST=true, destination S4HANA_LOCAL_TEST (never in CF).</text>
+<g id="ov"></g></svg></div>
+ <div id="cap"><div id="tag">READY</div><div><div id="n"></div><div id="txt">Press Play to follow one chat message through the architecture.</div></div></div>
+ <div id="strip"></div>
+</div>
+<script>
+var REQ="#00A33C", RES="#E07B00";
+var SEG={
+ user_ias:[[400,95],[1970,95],[1970,200]],
+ user_wz:[[230,130],[230,225]], wz_app:[[480,272],[520,272]], app_fast:[[650,320],[650,395]],
+ fast_xsuaa:[[600,490],[600,515],[210,515],[210,565]], fast_svc:[[760,442],[800,442]], svc_int:[[1130,442],[1170,442]],
+ int_dest:[[1250,490],[1250,515],[800,515],[800,565]], int_ias:[[1460,410],[1530,410],[1530,252],[1820,252]],
+ int_ai:[[1460,442],[1820,442]], int_conn:[[1400,490],[1400,565]], conn_cc:[[1460,635],[1530,635],[1530,595],[1820,595]],
+ cc_s4:[[1970,610],[1970,670]]
+};
+var BOX={user:[60,60,340,70], wz:[60,225,420,95], app:[520,225,460,95], fast:[430,395,330,95], svc:[800,395,330,95],
+ integ:[1170,395,290,95], xsuaa:[60,565,300,140], dest:[400,565,700,140], conn:[1140,565,320,140],
+ ias:[1820,200,300,105], ai:[1820,370,300,105], cc:[1820,540,300,70], s4:[1820,670,300,80]};
+function R(n){return SEG[n].slice().reverse();}
+function rq(p,box,t){return {k:"req",paths:p,box:box,text:t};}
+function rs(p,box,t){return {k:"res",paths:p,box:box,text:t};}
+
+var HEAD=[
+ rq([SEG.user_ias],"ias","SIGN-IN: the user opens SAP Build Work Zone. The browser is sent to SAP Cloud Identity Services (IAS), the identity provider of the subaccount, to sign in with single sign-on."),
+ rs([R("user_ias")],"user","IAS has checked the user's credentials and returns a signed-in session (SSO token) to the browser. From now on Work Zone, the approuter and the back end know who is calling."),
+ rq([SEG.user_wz],"wz","The user opens the AI Assistant tile and types a question. The UI5 app sends it as POST /chat, together with the saved conversation context."),
+ rq([SEG.wz_app],"app","The managed approuter (HTML5 runtime) receives the call. xs-app.json routes /chat to the destination srv-api."),
+ rq([SEG.app_fast],"fast","The approuter exchanges the user's token (OAuth2UserTokenExchange) and forwards the request to the Python application on Cloud Foundry."),
+ rq([SEG.fast_xsuaa],"xsuaa","require_auth validates the JWT with the XSUAA binding: signature, expiry and the scope User. Otherwise the answer is 401 / 403.")
+];
+var TAIL=[
+ rs([R("svc_int")],"svc","The service layer turns the data into a readable answer and adds quick-reply suggestions."),
+ rs([R("fast_svc")],"fast","FastAPI returns one JSON object: message, data, context and suggestions."),
+ rs([R("app_fast")],"app","The response travels back through the approuter."),
+ rs([R("wz_app")],"wz","...to the UI5 app in SAP Build Work Zone."),
+ rs([R("user_wz")],"user","The answer appears as a chat bubble. The browser keeps the context for the next question (for example 'repeat').")
+];
+var REQ4=HEAD.slice(2);   // the request path without the sign-in (steps 3-6: tile, approuter, forward, JWT check)
+function withText(st,t){return {k:st.k,paths:st.paths,box:st.box,text:t};}
+// reading something from S/4HANA through destination, Connectivity proxy and Cloud Connector, and the way back
+function s4read(what,back){return [
+  rq([SEG.svc_int],"integ",what.ask),
+  rq([SEG.int_dest],"dest","It reads destination S4HANA from the Destination service."),
+  rq([SEG.int_conn],"conn","The OData request goes to the on-premise proxy of the Connectivity service."),
+  rq([SEG.conn_cc],"cc","...and through the Cloud Connector tunnel into the customer network."),
+  rq([SEG.cc_s4],"s4",what.call),
+  rs([R("cc_s4"),R("conn_cc"),R("int_conn")],"integ",back)];}
+var SCN={
+ "Show my recent orders (no AI call needed)":
+  HEAD.concat([
+   rq([SEG.fast_svc],"svc","ChatbotService checks fixed rules first. 'Show my recent orders' is recognised without AI, so AI Core is not called."),
+   rq([SEG.svc_int],"integ","The integration layer is asked for the recent sales orders of this user."),
+   rq([SEG.int_dest],"dest","It reads destination S4HANA (and the IAS destination) from the Destination service. No passwords are stored in the code."),
+   rq([SEG.int_ias],"ias","SCIM lookup in IAS: the user's e-mail is turned into the SAP user id (userName). The result is cached for one hour."),
+   rs([R("int_ias")],"integ","IAS returns the SAP user id."),
+   rq([SEG.int_conn],"conn","The OData request goes to the on-premise proxy of the Connectivity service."),
+   rq([SEG.conn_cc],"cc","...and through the Cloud Connector tunnel into the customer network."),
+   rq([SEG.cc_s4],"s4","S/4HANA API_SALES_ORDER_SRV is queried for orders created by that user in the last days."),
+   rs([R("cc_s4"),R("conn_cc"),R("int_conn")],"integ","The orders travel back: Cloud Connector, Connectivity proxy, integration layer.")
+  ]).concat(TAIL),
+ "Check status of order 3000000030 (AI used twice)":
+  HEAD.concat([
+   rq([SEG.fast_svc],"svc","ChatbotService checks fixed rules first. This wording needs understanding, so the AI model is asked."),
+   rq([SEG.svc_int],"integ","The integration layer prepares the AI call."),
+   rq([SEG.int_dest],"dest","It reads destination aicore (OAuth client credentials, model and resource group) from the Destination service."),
+   rq([SEG.int_ai],"ai","AI call 1: extract the intent and the entities from the sentence."),
+   rs([R("int_ai")],"integ","SAP AI Core returns JSON: intent = check_order_status, order number = 3000000030."),
+   rq([SEG.int_conn],"conn","The OData request goes to the on-premise proxy of the Connectivity service."),
+   rq([SEG.conn_cc],"cc","...and through the Cloud Connector tunnel into the customer network."),
+   rq([SEG.cc_s4],"s4","S/4HANA API_SALES_ORDER_SRV returns the order header (status, amounts, dates)."),
+   rs([R("cc_s4"),R("conn_cc"),R("int_conn")],"integ","The order data travels back: Cloud Connector, Connectivity proxy, integration layer."),
+   rq([SEG.int_ai],"ai","AI call 2: write a short status text in plain language from the order data."),
+   rs([R("int_ai")],"integ","SAP AI Core returns the status text.")
+ ]).concat(TAIL),
+ "Show open quotations (asks which type first)":
+  HEAD.concat([
+   rq([SEG.fast_svc],"svc","ChatbotService recognises 'open quotations' by fixed rules (no AI call). Every quotation list first asks which TYPE of quotation is meant.")
+  ]).concat([
+   withText(TAIL[0],"No S/4HANA call is needed for the types: the service layer takes them from the fixed list in the configuration (ZQT Quotation, ZQTP Panel Quotation) and turns them into a question: 'Which type of open quotations?', a numbered list with descriptions, and quick-reply chips."),
+   TAIL[1],TAIL[2],TAIL[3],
+   withText(TAIL[4],"The question appears as a chat bubble. The browser keeps the context 'quote_type_pick' (the scope of the list) for the answer.")
+  ]).concat([
+   withText(REQ4[0],"ANSWER: the user picks a type, for example 2, ZQTP, 'panel' or 'all types'. It is sent as the next POST /chat with the saved context."),
+   REQ4[1],REQ4[2],REQ4[3],
+   rq([SEG.fast_svc],"svc","ChatbotService sees the context 'quote_type_pick' and matches the answer against the configured types. Only a type code from that list can reach the filter."),
+  ]).concat(s4read({ask:"The integration layer is asked for the open quotations of that type.",
+      call:"S/4HANA API_SALES_QUOTATION_SRV, entity A_SalesQuotation, filtered by open status and SalesQuotationType eq the chosen code."},
+      "The quotations come back through the Cloud Connector and the Connectivity proxy.")).concat([
+   withText(TAIL[0],"The service layer formats the list of open quotations of that type (number, customer, date, value) and adds chips to create an order from them."),
+   TAIL[1],TAIL[2],TAIL[3],TAIL[4]
+  ])
+};
+
+var NS="http://www.w3.org/2000/svg", ov=document.getElementById("ov");
+var defs=document.createElementNS(NS,"defs");defs.innerHTML='<filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="2160" height="1000"><feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+document.getElementById("arch").insertBefore(defs,ov);
+var steps, si=-1, prog=0, phase="move", dwell=0, playing=false, stopAfter=false, last=0;
+var SPEED_PX=380, DWELL=1.3;
+
+function plen(p){var s=0;for(var i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return s;}
+function stepLen(st){var s=0;st.paths.forEach(function(p){s+=plen(p);});return s;}
+function dur(st){return Math.max(0.8,stepLen(st)/SPEED_PX)/spd();}
+function spd(){return parseFloat(document.getElementById("spd").value);}
+function partial(p,d){var out=[p[0]],i,seg;for(i=1;i<p.length;i++){seg=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);
+  if(d>=seg){out.push(p[i]);d-=seg;}else{var f=seg?d/seg:0;out.push([p[i-1][0]+(p[i][0]-p[i-1][0])*f,p[i-1][1]+(p[i][1]-p[i-1][1])*f]);return out;}}return out;}
+function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);ov.appendChild(e);return e;}
+function pts(p){return p.map(function(q){return q[0]+","+q[1];}).join(" ");}
+
+var OFF=7, T=0;
+function normal(a,b){var dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return [dy/l,-dx/l];}
+// parallel copy of a polyline, shifted to the LEFT of its direction of travel (request and response therefore land on opposite sides)
+function offsetPoly(p,d){var n=[],out=[],i;
+  for(i=0;i<p.length-1;i++)n.push(normal(p[i],p[i+1]));
+  for(i=0;i<p.length;i++){var a=i>0?n[i-1]:n[0],b=i<p.length-1?n[i]:n[n.length-1];
+    var k=d/(1+a[0]*b[0]+a[1]*b[1]);out.push([p[i][0]+(a[0]+b[0])*k,p[i][1]+(a[1]+b[1])*k]);}
+  return out;}
+function drawStep(st,t,current){
+  var col=st.k==="req"?REQ:RES,paths=st.op,total=0,done=0;
+  paths.forEach(function(p){total+=plen(p);});
+  var d=t*total;
+  paths.forEach(function(p){
+    var l=plen(p),vis=Math.max(0,Math.min(l,d-done));
+    if(vis>0){var pp=partial(p,vis);
+      // glowing dotted line; the dash offset keeps the dots marching in the direction of flow
+      el("polyline",{points:pts(pp),fill:"none",stroke:col,"stroke-width":current?2.5:2,"stroke-linecap":"butt",
+        "stroke-linejoin":"round","stroke-dasharray":"10 7","stroke-dashoffset":-(T*34),opacity:current?1:0.62,filter:"url(#glow)"});
+      // arrowhead at the front of the line, pointing in the direction of flow
+      var n=pp.length,a=pp[n-2],b=pp[n-1];
+      if(Math.hypot(b[0]-a[0],b[1]-a[1])<0.01){a=p[0];b=p[1];}
+      var rad=Math.atan2(b[1]-a[1],b[0]-a[0]),ux=Math.cos(rad),uy=Math.sin(rad),tx=pp[n-1][0],ty=pp[n-1][1];
+      var bx=tx-12*ux,by=ty-12*uy;   // absolute points (a transform would move the glow filter region and clip the head)
+      el("polygon",{points:tx+","+ty+" "+(bx-6.5*uy)+","+(by+6.5*ux)+" "+(bx+6.5*uy)+","+(by-6.5*ux),fill:col,stroke:"#fff","stroke-width":1,
+        "stroke-linejoin":"round",opacity:current?1:0.8,filter:"url(#glow)"});}
+    done+=l;});
+}
+function highlight(st){var b=BOX[st.box],col=st.k==="req"?REQ:RES;
+  el("rect",{x:b[0]-4,y:b[1]-4,width:b[2]+8,height:b[3]+8,rx:10,fill:col,"fill-opacity":0.10,stroke:col,"stroke-width":4,"class":"hl"});}
+function render(){
+  ov.innerHTML="";
+  for(var k=0;k<si;k++)drawStep(steps[k],1,false);
+  if(si>=0){var st=steps[si];drawStep(st,prog,true);if(prog>=0.95)highlight(st);}
+}
+function caption(){
+  var cap=document.getElementById("cap"),tag=document.getElementById("tag");
+  if(si<0){cap.className="";tag.textContent="READY";document.getElementById("n").textContent="";
+    document.getElementById("txt").textContent="Press Play to follow one chat message through the architecture.";}
+  else{var st=steps[si];cap.className=st.k;tag.textContent=st.k==="req"?"REQUEST":"RESPONSE";
+    document.getElementById("n").textContent="Step "+(si+1)+" of "+steps.length;document.getElementById("txt").textContent=st.text;}
+  var s=document.getElementById("strip").children;
+  for(var i=0;i<s.length;i++)s[i].className=steps[i].k+(i<si?" done":"")+(i===si?" cur":"");
+}
+function setPlayLabel(){document.getElementById("play").innerHTML=playing?"&#10074;&#10074; Pause":(si>=steps.length-1&&prog>=1?"&#8635; Replay":"&#9654; Play");}
+function load(name){steps=SCN[name];steps.forEach(function(st){st.op=st.paths.map(function(p){return offsetPoly(p,OFF);});});si=-1;prog=0;phase="move";playing=false;stopAfter=false;
+  var strip=document.getElementById("strip");strip.innerHTML="";
+  steps.forEach(function(s,i){var e=document.createElement("i");e.textContent=i+1;e.title=s.text;e.onclick=function(){jump(i);};strip.appendChild(e);});
+  caption();render();setPlayLabel();}
+function jump(i){si=i;prog=1;phase="dwell";dwell=0;playing=false;stopAfter=false;caption();render();setPlayLabel();}
+function startStep(i){si=i;prog=0;phase="move";caption();}
+function tick(ts){
+  var dt=Math.min(0.1,(ts-last)/1000);last=ts;T=ts/1000;
+  if(playing){
+    if(si<0)startStep(0);
+    if(phase==="move"){prog+=dt/dur(steps[si]);
+      if(prog>=1){prog=1;phase="dwell";dwell=DWELL/spd();if(stopAfter){playing=false;stopAfter=false;setPlayLabel();}}}
+    else{dwell-=dt;
+      if(dwell<=0){if(si<steps.length-1)startStep(si+1);else{playing=false;setPlayLabel();}}}
+  }
+  render();
+  requestAnimationFrame(tick);
+}
+document.getElementById("play").onclick=function(){
+  if(si>=steps.length-1&&prog>=1){startStep(0);}
+  playing=!playing;stopAfter=false;setPlayLabel();};
+document.getElementById("next").onclick=function(){
+  if(si>=0&&prog<1){prog=1;phase="dwell";playing=false;render();setPlayLabel();return;}
+  if(si<steps.length-1){startStep(si+1);playing=true;stopAfter=true;setPlayLabel();}};
+document.getElementById("back").onclick=function(){if(si>0)jump(si-1);else load(document.getElementById("scn").value);};
+document.getElementById("restart").onclick=function(){load(document.getElementById("scn").value);playing=true;setPlayLabel();};
+var sel=document.getElementById("scn");
+Object.keys(SCN).forEach(function(n){var o=document.createElement("option");o.textContent=n;sel.appendChild(o);});
+sel.onchange=function(){load(sel.value);};
+load(sel.value);
+// debugging / sharing: #s=<step number>&sc=<scenario index> shows that step finished, paused
+var m=location.hash.match(/s=(\d+)/);var mc=location.hash.match(/sc=(\d+)/);
+if(mc){sel.selectedIndex=+mc[1];load(sel.value);}
+if(m)jump(Math.min(steps.length-1,Math.max(0,+m[1]-1)));
+var mp=location.hash.match(/p=([0-9.]+)/);if(m&&mp){prog=parseFloat(mp[1]);}   // #s=4&p=0.5 shows step 4 half drawn
+requestAnimationFrame(tick);
+</script></body></html>

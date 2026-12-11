@@ -1,0 +1,104 @@
+/* Sales Order Assistant - chat look. Nucor palette: Dark Green #213B34, Medium Green #006325,
+   Light Green #A1CEAD, Pale Green #D9E8E2, Light Gray #F5F4F0. Font: Arial. */
+
+/* page header */
+.nucChatPage .sapMPageHeader .sapMBar { background: #213B34; border-bottom: 0; }
+.nucChatPage .sapMPageHeader .sapMBar .sapMTitle,
+.nucChatPage .sapMPageHeader .sapMBar .sapMBtnIcon { color: #fff; font-family: Arial, Helvetica, sans-serif; }
+
+/* layout: conversation fills the space, prompt box stays at the bottom */
+.nucChat { background: #F5F4F0 !important; height: 100%; }
+.nucChatScroll { flex: 1 1 0 !important; min-height: 0; height: auto !important; background: #F5F4F0 !important; }
+.nucChatMessages { box-sizing: border-box; padding: 1rem 1.25rem 0.25rem; max-width: 60rem; margin: 0 auto; }
+
+/* message rows */
+.nucRow { margin: 0.35rem 0; gap: 0.5rem; }
+.nucAvatarBot.sapFAvatar, .nucAvatarBot.sapMAvatar { background: #006325 !important; color: #fff !important; }
+.nucAvatarUser.sapFAvatar, .nucAvatarUser.sapMAvatar { background: #A1CEAD !important; color: #213B34 !important; }
+
+/* bubbles */
+.nucBubble { box-sizing: border-box; max-width: 75%; padding: 0.6rem 0.85rem; border-radius: 1.1rem;
+             font-family: Arial, Helvetica, sans-serif; line-height: 1.45; word-break: break-word; }
+/* !important: the Horizon theme otherwise resets the background of the bubble boxes (user bubble came out white-on-white) */
+.nucBubbleBot { background: #fff !important; color: #213B34; border: 1px solid #A1CEAD; border-bottom-left-radius: 0.3rem; }
+.nucBubbleUser { background: #006325 !important; color: #fff; border-bottom-right-radius: 0.3rem; }
+.nucBubbleUser .sapMFT, .nucBubbleUser .sapMFT * { color: #fff !important; }
+.nucBubble .sapMFT { font-family: Arial, Helvetica, sans-serif; font-size: 0.9rem; color: inherit; line-height: 1.45; }
+.nucBubbleUser .sapMFT a { color: #fff; }
+.nucBubbleBot .sapMFT a { color: #006325; }
+.nucBubble .nucTime { align-self: flex-end; margin-top: 0.25rem; font-size: 0.68rem; opacity: 0.7;
+                      font-family: Arial, Helvetica, sans-serif; }
+.nucBubbleBot .nucTime { color: #213B34; }
+.nucBubbleUser .nucTime { color: #fff; }
+.nucBubbleError { border-color: #BB0000; }
+
+/* quick replies */
+.nucChips { margin: 0 0 0.4rem 2.6rem; flex-wrap: wrap; }
+.nucChip.sapMBtn .sapMBtnInner { border-radius: 1rem; border: 1px solid #006325; background: #fff; color: #006325; }
+.nucChip.sapMBtn .sapMBtnText { font-family: Arial, Helvetica, sans-serif; color: #006325; }
+.nucChip.sapMBtn { margin: 0.2rem 0.4rem 0.2rem 0; }
+.nucChip.sapMBtn:hover .sapMBtnInner { background: #D9E8E2; }
+
+/* typing indicator */
+.nucDots { display: inline-flex; gap: 0.25rem; align-items: center; height: 1.2rem; }
+.nucDots span { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #A1CEAD;
+                animation: nucBlink 1.2s infinite ease-in-out; }
+.nucDots span:nth-child(2) { animation-delay: 0.2s; }
+.nucDots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes nucBlink { 0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
+
+/* prompt box: follows the last message; sticks to the bottom edge when the chat is longer than the screen.
+   (OLD: a fixed white strip under the chat area - easy to overlook.) */
+/* NEWEST: no longer sticky - the prompt box is the last item of the conversation (right under the latest
+   message). The chat auto-scrolls to it after every message, and it glows briefly when a reply arrives. */
+.nucComposerWrap { box-sizing: border-box; padding: 0.75rem 1.25rem 1.5rem; }
+.nucComposerLabel { display: block; box-sizing: border-box; max-width: 60rem; margin: 0 auto 0.35rem; padding-left: 1rem;
+                    color: #006325; font-weight: bold; font-size: 0.8rem; font-family: Arial, Helvetica, sans-serif; }
+.nucComposer { box-sizing: border-box; max-width: 60rem; margin: 0 auto; width: 100%; padding: 0.4rem 0.5rem 0.4rem 1rem;
+               background: #fff !important; border: 2px solid #006325; border-radius: 1.75rem;
+               box-shadow: 0 4px 14px rgba(33, 59, 52, 0.18); transition: box-shadow 0.15s; }
+.nucComposer:focus-within { box-shadow: 0 0 0 4px #D9E8E2, 0 4px 14px rgba(33, 59, 52, 0.18); }
+.nucComposer.nucPulse { animation: nucGlow 1.8s ease-out 1; }
+@keyframes nucGlow { 0% { box-shadow: 0 0 0 0 rgba(0, 99, 37, 0.55); } 70% { box-shadow: 0 0 0 14px rgba(0, 99, 37, 0); }
+                     100% { box-shadow: 0 4px 14px rgba(33, 59, 52, 0.18); } }
+/* the text area itself is borderless and has no theme focus frame - the card is the visible input */
+.nucInput, .nucInput.sapMInputBase, .nucInput .sapMInputBaseContentWrapper { border: 0 !important; background: transparent !important;
+                                                                        box-shadow: none !important; outline: none !important; }
+.nucInput .sapMInputBaseContentWrapper::before, .nucInput .sapMInputBaseContentWrapper::after,
+.nucInput::before, .nucInput::after { display: none !important; }
+.nucInput .sapMTextAreaInner { font-family: Arial, Helvetica, sans-serif; font-size: 1rem; background: transparent !important;
+                               border: 0 !important; box-shadow: none !important; outline: none !important; padding: 0.5rem 0.25rem; }
+.nucInput .sapMTextAreaInner::placeholder { color: #006325; opacity: 0.75; }
+.nucSend.sapMBtn { margin-left: 0.5rem; }
+.nucSend.sapMBtn .sapMBtnInner { background: #006325; border-color: #006325; color: #fff; border-radius: 1.5rem; padding: 0 0.6rem; }
+.nucSend.sapMBtn .sapMBtnText, .nucSend.sapMBtn .sapMBtnIcon { color: #fff; font-family: Arial, Helvetica, sans-serif; }
+.nucSend.sapMBtn:hover .sapMBtnInner { background: #213B34; border-color: #213B34; }
+
+/* NEW: right side panel "What I can do" (collapsible) */
+.nucLayout { background: #F5F4F0; }
+.nucHelp { box-sizing: border-box; width: 22rem; min-width: 22rem; background: #fff; border-left: 1px solid #A1CEAD; transition: width 0.2s, min-width 0.2s; }
+.nucHelp.nucHelpCollapsed { width: 2.75rem; min-width: 2.75rem; }
+.nucHelpHead { box-sizing: border-box; padding: 0.5rem 0.5rem 0.5rem 1rem; background: #D9E8E2; border-bottom: 1px solid #A1CEAD; }
+.nucHelp.nucHelpCollapsed .nucHelpHead { padding: 0.5rem 0.25rem; background: transparent; border-bottom: 0; }
+.nucHelpTitle.sapMTitle { color: #213B34; font-family: Arial, Helvetica, sans-serif; font-weight: bold; }
+.nucHelpBtn.sapMBtn .sapMBtnIcon { color: #006325; }
+.nucHelpBody { flex: 1 1 0 !important; min-height: 0; height: auto !important; }
+.nucHelpInner { box-sizing: border-box; padding: 0.75rem 1rem 1.5rem; }
+.nucHelpHint { color: #213B34; opacity: 0.7; font-size: 0.8rem; font-family: Arial, Helvetica, sans-serif; margin-bottom: 0.25rem; }
+.nucHelpGroup { display: block; margin-top: 0.9rem; color: #006325; font-weight: bold; font-size: 0.9rem; font-family: Arial, Helvetica, sans-serif; }
+.nucHelpText { display: block; color: #213B34; font-size: 0.8rem; line-height: 1.35; font-family: Arial, Helvetica, sans-serif; margin: 0.15rem 0 0.25rem; }
+.nucHelpEx.sapMBtn { display: block; margin: 0.15rem 0; max-width: 100%; }
+.nucHelpEx.sapMBtn .sapMBtnInner { border: 1px solid #006325; border-radius: 1rem; background: #fff; max-width: 100%; }
+.nucHelpEx.sapMBtn .sapMBtnText { color: #006325; font-family: Arial, Helvetica, sans-serif; font-size: 0.8rem; }
+.nucHelpEx.sapMBtn:hover .sapMBtnInner { background: #D9E8E2; }
+
+/* NEW: optional order fields form under a bot message (collapsible panel) */
+.nucForm.sapMPanel { box-sizing: border-box; margin: 0.25rem 0 0.5rem 2.6rem; width: calc(100% - 2.6rem) !important; max-width: 40rem;
+                     background: #fff; border: 1px solid #A1CEAD; border-radius: 0.75rem; }
+.nucForm .sapMPanelHdr { font-family: Arial, Helvetica, sans-serif; font-weight: bold; color: #213B34; background: #D9E8E2; border-radius: 0.75rem 0.75rem 0 0; }
+.nucForm .sapMPanelContent { background: #fff; padding: 0.5rem 0.75rem; }
+.nucFormNote { display: block; color: #213B34; opacity: 0.8; font-size: 0.8rem; font-family: Arial, Helvetica, sans-serif; margin-bottom: 0.4rem; }
+.nucFormRow { margin: 0.15rem 0; }
+.nucFormLabel.sapMLabel { color: #213B34; font-family: Arial, Helvetica, sans-serif; font-size: 0.85rem; }
+.nucFormInput { flex: 1 1 auto; }
+.nucFormBtns { margin-top: 0.5rem; }

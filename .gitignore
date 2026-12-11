@@ -1,0 +1,17 @@
+.env
+default-env.json
+*.mtaext
+!mta-ext.example.mtaext
+__pycache__/
+.venv/
+node_modules/
+dist/
+mta_archives/
+.mta_build_tmp/
+
+# build artefacts
+resources/
+Makefile_*.mta
+*_mta_build_tmp/
+*.egg-info/
+.DS_Store

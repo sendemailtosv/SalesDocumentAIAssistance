@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sales-assist-dest-aicore-srv"
+version = "1.0.0"
+description = "S/4HANA Sales Order AI Assistant - Python service (FastAPI + LangChain)"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi==0.115.14",
+    "uvicorn==0.34.3",
+    "requests",
+    "python-dotenv",
+    "pydantic==2.*",
+    # --- OLD: direct OpenAI via langchain-openai ---
+    # "langchain==0.3.30",
+    # "langchain-openai==0.3.*",
+    # --- NEW: SAP Generative AI Hub SDK (brings langchain + openai client, routed via AI Core) ---
+    # --- OLD (BUG): [langchain] extra only -> at runtime "No module named 'aioboto3'" (the SDK's
+    #     langchain package imports its Amazon/Google provider modules), so every LLM call failed
+    #     and the chatbot always answered with the generic help text. ---
+    # "generative-ai-hub-sdk[langchain]>=4.0",
+    # --- NEW (FIX): [all] installs every provider dependency (aioboto3, boto3, google-*, langchain-*) ---
+    "generative-ai-hub-sdk[all]>=4.0",
+    "langchain-core>=0.3,<2",
+    "sap-xssec>=4.5,<5",
+]
+
+[project.optional-dependencies]
+test = ["httpx"]
+
+# The service is run as scripts/modules from this folder (uvicorn main:app), not installed
+# as a package, so this project only installs its dependencies.
+[tool.setuptools]
+py-modules = []
+packages = []

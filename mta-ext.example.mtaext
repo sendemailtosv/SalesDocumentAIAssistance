@@ -1,0 +1,15 @@
+# Copy to e.g. dev.mtaext (git-ignored), fill in, and deploy with:
+#   cf deploy mta_archives/sales-assist-dest-aicore_1.0.0.mtar -e dev.mtaext
+# No LLM provider key is needed: the LLM is consumed through SAP AI Core, resolved from the BTP destination 'aicore'.
+_schema-version: "3.2"
+ID: sales-assist-dest-aicore-ext
+extends: sales-assist-dest-aicore
+
+modules:
+  - name: sales-assist-dest-aicore-srv
+    properties:
+      # OPTIONAL fallbacks only - the preferred place for these is the 'aicore' destination
+      # (URL.headers.AICORE_MODEL_NAME / AICORE_RESOURCE_GROUP / AICORE_DEPLOYMENT_ID, see DEPLOYMENT.md)
+      AICORE_MODEL_NAME: gpt-5.2
+      AICORE_RESOURCE_GROUP: default
+      AICORE_DEPLOYMENT_ID: "de68f48f7493fe5a"

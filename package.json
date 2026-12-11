@@ -1,0 +1,12 @@
+{
+  "name": "sales-assist-dest-aicore",
+  "version": "1.0.0",
+  "description": "S/4HANA Sales Order AI Assistant - CAP-style project layout (app/ + srv/), Python service",
+  "scripts": {
+    "start:srv": "cd srv && python main.py",
+    "start:app": "cd app/aichat && npm start",
+    "build": "mbt build",
+    "deploy": "cf deploy mta_archives/sales-assist-dest-aicore_1.0.0.mtar"
+  },
+  "license": "ISC"
+}

@@ -1,0 +1,75 @@
+flowchart TD
+    classDef ui fill:#D9E8E2,stroke:#213B34,color:#213B34
+    classDef btp fill:#F5F4F0,stroke:#213B34,color:#213B34
+    classDef app fill:#FFFFFF,stroke:#006325,color:#213B34
+    classDef ext fill:#A1CEAD,stroke:#213B34,color:#213B34
+    classDef err fill:#FDE8E8,stroke:#B00020,color:#7A0010
+    classDef chart fill:#006325,stroke:#213B34,color:#FFFFFF
+
+    subgraph L1["1. Browser - UI5 app inside SAP Build Work Zone"]
+        A1["User types a message<br/>or clicks a quick-reply chip"]
+        A2["Main.controller.js _send<br/>POST chat with message and context<br/>shows typing indicator"]
+        A1 --> A2
+    end
+
+    subgraph L2["2. Managed approuter and BTP"]
+        B1["Approuter: user signed in via XSUAA"]
+        B2["xs-app.json route ^/chat<br/>destination sales-assist-dest-aicore-srv-api<br/>OAuth2UserTokenExchange<br/>timeout 120 s so slow S/4HANA calls do not give HTTP 504"]
+        B1 --> B2
+    end
+
+    A2 --> B1
+    B2 --> C1
+
+    subgraph L3["3. Python FastAPI app on Cloud Foundry"]
+        C1["main.py POST /chat<br/>plain def: runs in a thread pool so /health stays alive"]
+        C2{"require_auth<br/>sap-xssec validates JWT<br/>and scope User - role AIChat_User"}
+        C3["ChatbotService with the user token<br/>per-request SAPService and SAPAuth<br/>no session shared between users"]
+        C4["process_message<br/>routing - see chart 02"]
+        C1 --> C2
+        C2 -->|valid| C3 --> C4
+    end
+
+    ERR1["401 or 403<br/>UI shows a plain-language message"]:::err
+    C2 -->|invalid or no scope| ERR1
+
+    subgraph L4["4. Handlers in chatbot_service.py"]
+        D1["Create sales order<br/>chart 03"]:::chart
+        D2["Recent orders<br/>my orders, past N days, item details<br/>chart 04"]:::chart
+        D3["Order status and details<br/>chart 05"]:::chart
+        D4["Help text with chips<br/>Create a sales order, Show my recent orders,<br/>Check order status"]
+    end
+    C4 --> D1
+    C4 --> D2
+    C4 --> D3
+    C4 --> D4
+
+    subgraph L5["5. External systems reached by the handlers"]
+        X1["SAP AI Core - Generative AI Hub<br/>destination aicore<br/>LLM call 1: intent and entities<br/>LLM call 2: status text"]:::ext
+        X2["S/4HANA OData<br/>destination S4HANA<br/>API_SALES_ORDER_SRV<br/>API_SALES_QUOTATION_SRV"]:::ext
+        X3["SAP Cloud Identity Services SCIM<br/>destination Identity_Authentication_Connectivity_IDS<br/>user name for my orders"]:::ext
+    end
+    D1 --> X1
+    D1 --> X2
+    D2 --> X2
+    D2 --> X3
+    D3 --> X2
+    D3 --> X1
+
+    E1["ChatbotResponse<br/>message, data, context, suggestions"]
+    D1 --> E1
+    D2 --> E1
+    D3 --> E1
+    D4 --> E1
+    EX["Any unexpected error<br/>chart 06 - plain sentence plus Technical detail line"]:::err
+    D1 -.-> EX
+    D2 -.-> EX
+    D3 -.-> EX
+    EX --> E1
+    E2["JSON response back through the approuter"]
+    E3["UI renders the chat bubble and chips<br/>stores context for the next message - sent back with it<br/>scrolls and puts the cursor in the prompt box"]
+    E1 --> E2 --> E3
+
+    class A1,A2,E3 ui
+    class B1,B2,E2 btp
+    class C1,C3,C4,D4,E1 app

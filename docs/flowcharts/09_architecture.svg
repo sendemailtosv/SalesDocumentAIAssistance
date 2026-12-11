@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2160" height="1000" viewBox="0 0 2160 1000">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#213B34"/></marker></defs>
+<rect width="2160" height="1000" fill="#FFFFFF"/>
+<text x="1080.0" y="32" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="bold" fill="#213B34" text-anchor="middle">Sales AI Assistance - Solution Architecture</text>
+<rect x="60" y="60" width="340" height="70" rx="6" fill="#F5F4F0" stroke="#213B34" stroke-width="1.6"/>
+<text x="230.0" y="90.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Business user</text>
+<text x="230.0" y="108.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">browser - signs in with single sign-on</text>
+<rect x="20" y="160" width="1480" height="590" rx="8" fill="#F7FAF8" stroke="#006325" stroke-width="1.4"/>
+<text x="34" y="182" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">SAP BTP subaccount - Cloud Foundry environment</text>
+<rect x="40" y="190" width="1440" height="150" rx="8" fill="#FBFAF7" stroke="#213B34" stroke-width="1.4"/>
+<text x="54" y="212" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">1. Front end - SAP Build Work Zone and HTML5 content</text>
+<rect x="60" y="225" width="420" height="95" rx="6" fill="#D9E8E2" stroke="#213B34" stroke-width="1.6"/>
+<text x="270.0" y="258.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">SAP Build Work Zone</text>
+<text x="270.0" y="276.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">site and launchpad tile &#x27;AI Assistant&#x27;</text>
+<text x="270.0" y="294.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">role collection AIChat_User</text>
+<rect x="520" y="225" width="460" height="95" rx="6" fill="#D9E8E2" stroke="#213B34" stroke-width="1.6"/>
+<text x="750.0" y="249.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Managed approuter - HTML5 runtime</text>
+<text x="750.0" y="267.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">xs-app.json: /chat -&gt; destination srv-api</text>
+<text x="750.0" y="285.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">other paths -&gt; html5-apps-repo-rt</text>
+<text x="750.0" y="303.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">OAuth2UserTokenExchange, timeout 120 s</text>
+<rect x="1020" y="225" width="440" height="95" rx="6" fill="#D9E8E2" stroke="#213B34" stroke-width="1.6"/>
+<text x="1240.0" y="258.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">HTML5 Application Repository (app-host)</text>
+<text x="1240.0" y="276.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">UI5 app sales.assistdestaicore</text>
+<text x="1240.0" y="294.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">Main.controller.js, manifest.json</text>
+<polyline points="480,272 520,272" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<polyline points="980,272 1020,272" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="40" y="365" width="1440" height="140" rx="8" fill="#FBFAF7" stroke="#213B34" stroke-width="1.4"/>
+<text x="54" y="387" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">2. Back end runtime - Cloud Foundry application (Python)</text>
+<rect x="60" y="395" width="330" height="95" rx="6" fill="#FFFFFF" stroke="#006325" stroke-width="1.6"/>
+<text x="225.0" y="428.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">sales-assist-dest-aicore-srv</text>
+<text x="225.0" y="446.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">python_buildpack, 1 GB, uvicorn</text>
+<text x="225.0" y="464.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">health check GET /health</text>
+<rect x="430" y="395" width="330" height="95" rx="6" fill="#FFFFFF" stroke="#006325" stroke-width="1.6"/>
+<text x="595.0" y="428.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">FastAPI - main.py, security/</text>
+<text x="595.0" y="446.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">POST /chat</text>
+<text x="595.0" y="464.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">require_auth (sap-xssec)</text>
+<rect x="800" y="395" width="330" height="95" rx="6" fill="#FFFFFF" stroke="#006325" stroke-width="1.6"/>
+<text x="965.0" y="428.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Service layer - service/</text>
+<text x="965.0" y="446.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">chatbot_service, order_flow, nlp_processor,</text>
+<text x="965.0" y="464.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">recent_orders, recent_quotes, error_messages</text>
+<rect x="1170" y="395" width="290" height="95" rx="6" fill="#FFFFFF" stroke="#006325" stroke-width="1.6"/>
+<text x="1315.0" y="428.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Integration layer - integration/</text>
+<text x="1315.0" y="446.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">odata_processor, sap_session, identity_utils,</text>
+<text x="1315.0" y="464.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">destination_utils, aicore_utils, llm_utils</text>
+<polyline points="390,442 430,442" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<polyline points="760,442 800,442" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<polyline points="1130,442 1170,442" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<rect x="40" y="530" width="1440" height="200" rx="8" fill="#FBFAF7" stroke="#213B34" stroke-width="1.4"/>
+<text x="54" y="552" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">3. BTP services bound to the application (VCAP_SERVICES)</text>
+<rect x="60" y="565" width="300" height="140" rx="6" fill="#F5F4F0" stroke="#213B34" stroke-width="1.6"/>
+<text x="210.0" y="621.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">XSUAA - plan application</text>
+<text x="210.0" y="639.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">scope $XSAPPNAME.User</text>
+<text x="210.0" y="657.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">role template AIChatUser</text>
+<rect x="400" y="565" width="700" height="140" rx="6" fill="#D9E8E2" stroke="#006325" stroke-width="1.6"/>
+<text x="750.0" y="603.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Destination service - plan lite (destinations used by the app)</text>
+<text x="750.0" y="621.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">S4HANA: OnPremise, Basic or PrincipalPropagation, sap-client 100</text>
+<text x="750.0" y="639.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">aicore: OAuth2ClientCredentials, headers model / resource group</text>
+<text x="750.0" y="657.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">Identity_Authentication_Connectivity_IDS: IAS SCIM URL</text>
+<text x="750.0" y="675.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">srv-api: points the approuter to the Python app</text>
+<rect x="1140" y="565" width="320" height="140" rx="6" fill="#F5F4F0" stroke="#213B34" stroke-width="1.6"/>
+<text x="1300.0" y="621.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Connectivity service - plan lite</text>
+<text x="1300.0" y="639.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">on-premise proxy host and port</text>
+<text x="1300.0" y="657.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">(needed for ProxyType OnPremise)</text>
+<rect x="1800" y="160" width="340" height="620" rx="8" fill="#F3F8F4" stroke="#213B34" stroke-width="1.4"/>
+<text x="1814" y="182" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">4. External systems</text>
+<rect x="1820" y="200" width="300" height="105" rx="6" fill="#A1CEAD" stroke="#213B34" stroke-width="1.6"/>
+<text x="1970.0" y="238.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">SAP Cloud Identity Services (IAS)</text>
+<text x="1970.0" y="256.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">login and SSO for Work Zone</text>
+<text x="1970.0" y="274.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">SCIM /scim/Users: e-mail -&gt; userName</text>
+<rect x="1820" y="370" width="300" height="105" rx="6" fill="#A1CEAD" stroke="#213B34" stroke-width="1.6"/>
+<text x="1970.0" y="399.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">SAP AI Core</text>
+<text x="1970.0" y="417.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">Generative AI Hub - LLM</text>
+<text x="1970.0" y="435.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">call 1: intent and entities</text>
+<text x="1970.0" y="453.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">call 2: order status text</text>
+<rect x="1820" y="540" width="300" height="70" rx="6" fill="#A1CEAD" stroke="#213B34" stroke-width="1.6"/>
+<text x="1970.0" y="570.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Cloud Connector</text>
+<text x="1970.0" y="588.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">customer network</text>
+<rect x="1820" y="670" width="300" height="80" rx="6" fill="#A1CEAD" stroke="#213B34" stroke-width="1.6"/>
+<text x="1970.0" y="696.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">S/4HANA</text>
+<text x="1970.0" y="714.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">API_SALES_ORDER_SRV</text>
+<text x="1970.0" y="732.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">API_SALES_QUOTATION_SRV</text>
+<polyline points="1970,610 1970,670" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<polyline points="400,95 1970,95 1970,200" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="520" cy="95" r="11" fill="#006325"/>
+<text x="520" y="99.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="536" y="99.5" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">sign in, SSO (identity provider of the subaccount)</text>
+<polyline points="230,130 230,225" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="230" cy="145" r="11" fill="#006325"/>
+<text x="230" y="149.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="246" y="149.5" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">open the tile</text>
+<polyline points="650,320 650,395" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="650" cy="358" r="11" fill="#006325"/>
+<text x="650" y="362.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="666" y="362.5" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">POST /chat with the user&#x27;s JWT (token exchange)</text>
+<polyline points="600,490 600,515 210,515 210,565" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="400" cy="515" r="11" fill="#006325"/>
+<text x="400" y="519.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="416" y="519.5" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">validate JWT and scope</text>
+<polyline points="1250,490 1250,515 800,515 800,565" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="1030" cy="515" r="11" fill="#006325"/>
+<text x="1030" y="519.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="1046" y="519.5" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">read destinations and service tokens</text>
+<polyline points="1460,442 1820,442" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="1530" cy="442" r="11" fill="#006325"/>
+<text x="1530" y="446.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="1550" y="433" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="bold" fill="#006325" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">aicore</text>
+<text x="1550" y="462" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">LLM calls (BTP destination)</text>
+<polyline points="1400,490 1400,565" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="1400" cy="528" r="11" fill="#006325"/>
+<text x="1400" y="532.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">7</text>
+<text x="1416" y="532.5" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">OData</text>
+<polyline points="1460,635 1530,635 1530,595 1820,595" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="1530" cy="615" r="11" fill="#006325"/>
+<text x="1530" y="619.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">8</text>
+<text x="1550" y="586" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="bold" fill="#006325" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">S4HANA</text>
+<text x="1550" y="614" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">OData, on-premise (BTP destination)</text>
+<polyline points="1460,410 1530,410 1530,252 1820,252" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<circle cx="1530" cy="330" r="11" fill="#006325"/>
+<text x="1530" y="334.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">9</text>
+<text x="1542" y="243" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="bold" fill="#006325" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">Identity_Authentication_Connectivity_IDS</text>
+<text x="1550" y="271" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">SCIM user lookup (BTP destination)</text>
+<line x1="1790" y1="150" x2="1790" y2="785" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="3 5"/>
+<text x="1790" y="146" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="normal" fill="#8a8a8a" text-anchor="middle">trust boundary</text>
+<rect x="20" y="790" width="960" height="180" rx="8" fill="#FAFAFA" stroke="#8a8a8a" stroke-width="1.4"/>
+<text x="34" y="812" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">Build and deploy - developer machine</text>
+<rect x="40" y="830" width="260" height="110" rx="6" fill="#FFFFFF" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="170.0" y="871.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Source</text>
+<text x="170.0" y="889.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">srv (Python), app (UI5)</text>
+<text x="170.0" y="907.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">mta.yaml, xs-security.json</text>
+<rect x="350" y="830" width="260" height="110" rx="6" fill="#FFFFFF" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="480.0" y="871.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">mbt build -p=cf</text>
+<text x="480.0" y="889.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">packages the app and the UI5 content</text>
+<text x="480.0" y="907.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">into one .mtar archive</text>
+<rect x="660" y="830" width="300" height="110" rx="6" fill="#FFFFFF" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="810.0" y="871.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">cf deploy</text>
+<text x="810.0" y="889.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">creates services, destinations,</text>
+<text x="810.0" y="907.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">the app and the HTML5 content</text>
+<polyline points="300,885 350,885" fill="none" stroke="#213B34" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<polyline points="610,885 660,885" fill="none" stroke="#213B34" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<polyline points="960,885 1010,885 1010,750" fill="none" stroke="#213B34" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="1000" y="780" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="end" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">deploys</text>
+<rect x="1060" y="790" width="1080" height="180" rx="8" fill="#FAFAFA" stroke="#8a8a8a" stroke-width="1.4"/>
+<text x="1074" y="812" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">Design notes</text>
+<text x="1080" y="840" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- No API keys or passwords in the code: credentials live in destinations.</text>
+<text x="1080" y="860" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- The user&#x27;s JWT is forwarded to S/4HANA for principal propagation (Cloud Connector).</text>
+<text x="1080" y="880" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- One SAP session per request; nothing is shared between users.</text>
+<text x="1080" y="900" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- Stateless back end: the browser returns the conversation context with each message.</text>
+<text x="1080" y="920" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- No database or queue; S/4HANA is the system of record.</text>
+<text x="1080" y="940" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- Local run only: AUTH_REQUIRED=false, SAP_LOCAL_TEST=true, destination S4HANA_LOCAL_TEST (never in CF).</text>
+</svg>

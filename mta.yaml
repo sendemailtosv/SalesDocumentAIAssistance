@@ -1,0 +1,189 @@
+_schema-version: "3.2"
+ID: sales-assist-dest-aicore
+version: 1.3.6   # bumped (was 1.0.0 ... 1.3.5): 1.3.6 = quotation lists ask the quotation type (Z* types + descriptions from A_SalesQuotationType), srv folders split into security/service/integration/common; 1.3.5 = list quotations (latest / mine / open), 'repeat', sap_session rename, local-test destination; OFA committed date (ZZCDOFA) from quotation or asked (1.3.3: custom quotation fields can be copied to the order (1.3.2: create order asks for the quotation (ZOR), direct option hidden (1.3.1: purchase order type defaults to DE (1.3.0: "try again" continues the order after a failure (1.2.9: quotation is checked as soon as its number is given (1.2.8: quotation read failures are shown to the user (1.2.7:clearer 404 message on create, optional header quote reference (1.2.6:order details show the referenced quotation (1.2.5: quotation items use the quotation's unit;1.2.4: quotation-reference orders also send the item-level reference (1.2.3: item details of listed orders, material price removed (1.2.2: IAS SCIM userName) (1.2.0: recent-orders queries, default sales org)
+description: S/4HANA Sales Order AI Assistant - Python backend + UI5 app for SAP Build Work Zone
+
+modules:
+  # ---------------------------------------------------------------------------
+  # Python (FastAPI) backend. Reads S/4HANA connection details from destination
+  # 'S4HANA' (Destination service) and goes through the Connectivity service for
+  # Cloud Connector (OnPremise) destinations.
+  # ---------------------------------------------------------------------------
+  - name: sales-assist-dest-aicore-srv
+    type: python
+    path: srv
+    build-parameters:
+      ignore:
+        - .env
+        - default-env.json
+        - __pycache__/
+        - .venv/
+    parameters:
+      buildpack: python_buildpack
+      # --- OLD: memory: 512M (too small once the SDK's provider libraries are installed) ---
+      memory: 1G
+      disk-quota: 1G
+      health-check-type: http
+      health-check-http-endpoint: /health
+      command: uvicorn main:app --host 0.0.0.0 --port $PORT
+    properties:
+      LOG_LEVEL: INFO
+      AUTH_REQUIRED: "true"   # /chat requires a valid XSUAA token (scope $XSAPPNAME.User)
+      # LLM: SAP AI Core (Generative AI Hub) via the BTP destination 'aicore' - no API key.
+      # Model / resource group / deployment id: URL headers on that destination (see DEPLOYMENT.md).
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: sales-assist-dest-aicore-destination
+      - name: sales-assist-dest-aicore-connectivity
+      - name: sales-assist-dest-aicore-xsuaa
+      # --- OLD: AI Core via an 'aicore' service binding (removed) ---
+      # - name: sales-assist-dest-aicore-aicore
+
+  # ---------------------------------------------------------------------------
+  # UI5 app -> built into salesassistdestaicore.zip
+  # ---------------------------------------------------------------------------
+  - name: sales-assist-dest-aicore-ui
+    type: html5
+    path: app/aichat
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm install
+        - npm run build
+      supported-platforms: []
+
+  # ---------------------------------------------------------------------------
+  # Uploads the UI5 zip to the HTML5 Application Repository (consumed by the
+  # managed approuter of SAP Build Work Zone)
+  # ---------------------------------------------------------------------------
+  - name: sales-assist-dest-aicore-ui-deployer
+    type: com.sap.application.content
+    path: .
+    requires:
+      - name: sales-assist-dest-aicore-html5-repo-host
+        parameters:
+          content-target: true
+    build-parameters:
+      build-result: resources
+      requires:
+        - name: sales-assist-dest-aicore-ui
+          artifacts:
+            - salesassistdestaicore.zip
+          target-path: resources/
+
+  # ---------------------------------------------------------------------------
+  # NEW: makes the uploaded UI discoverable by SAP Build Work Zone (Channel Manager >
+  # HTML5 Apps / Content Explorer) and the cockpit's HTML5 Applications list.
+  # It creates the destination '<name>_html_repo_host' that points at the app-host instance
+  # (service key created automatically). Without it the app exists in the HTML5 repo
+  # (cf html5-list) but Work Zone cannot see it.
+  # sap.cloud.service MUST equal "sap.cloud" > "service" in webapp/manifest.json.
+  # ---------------------------------------------------------------------------
+  - name: sales-assist-dest-aicore-destination-content
+    type: com.sap.application.content
+    requires:
+      - name: sales-assist-dest-aicore-destination
+        parameters:
+          content-target: true
+      - name: sales-assist-dest-aicore-html5-repo-host
+        parameters:
+          service-key:
+            name: sales-assist-dest-aicore-html5-repo-host-key
+      # NEW (FIX): XSUAA key + backend URL, used by the srv-api destination below
+      - name: sales-assist-dest-aicore-xsuaa
+        parameters:
+          service-key:
+            name: sales-assist-dest-aicore-xsuaa-key
+      - name: srv-api
+    build-parameters:
+      no-source: true
+    parameters:
+      content:
+        instance:
+          existing_destinations_policy: update
+          destinations:
+            - Name: sales_assist_dest_aicore_html_repo_host
+              ServiceInstanceName: sales-assist-dest-aicore-html5-repo-host
+              ServiceKeyName: sales-assist-dest-aicore-html5-repo-host-key
+              sap.cloud.service: salesassistdestaicore.service
+            # NEW (FIX): backend destination used by xs-app.json route /chat. OAuth2UserTokenExchange
+            # makes the approuter swap the Work Zone user token for one issued to THIS app's XSUAA
+            # (right audience + scope $XSAPPNAME.User) - client credentials come from the xsuaa key.
+            - Name: sales-assist-dest-aicore-srv-api
+              Description: Python AI backend
+              URL: ~{srv-api/srv-url}
+              # --- OLD (BUG: deploy failed "Property [ProxyType] is not editable"): ---
+              # Type: HTTP
+              # ProxyType: Internet
+              # --- NEW (FIX): omitted - the Destination service sets Type=HTTP / ProxyType=Internet itself ---
+              Authentication: OAuth2UserTokenExchange
+              # NEW: the approuter waits max 30 s by default; creating an order in S/4HANA can take longer
+              # (seen: 36 s) and then the user got "HTTP 504". Wait up to 2 minutes (value in ms).
+              timeout: 120000
+              ServiceInstanceName: sales-assist-dest-aicore-xsuaa
+              ServiceKeyName: sales-assist-dest-aicore-xsuaa-key
+              sap.cloud.service: salesassistdestaicore.service
+
+resources:
+  - name: sales-assist-dest-aicore-html5-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host
+
+  # Destination service instance. Holds the srv-api destination used by the UI5 app
+  # (HTML5Runtime_enabled makes it visible to the managed approuter) and is bound to
+  # the Python backend to read the 'S4HANA' and 'aicore' destinations.
+  # The 'S4HANA' destination itself is NOT created here: create it in the BTP cockpit
+  # (subaccount level) - see DEPLOYMENT.md.
+  - name: sales-assist-dest-aicore-destination
+    type: org.cloudfoundry.managed-service
+    requires:
+      - name: srv-api
+    parameters:
+      service: destination
+      service-plan: lite
+      config:
+        HTML5Runtime_enabled: true
+        # --- OLD: srv-api destination created here with NoAuthentication + HTML5.ForwardAuthToken.
+        #     BUG: that forwards the Work Zone user token, whose audience is NOT this app's XSUAA
+        #     client, so xssec rejected it -> 401 {"detail":"Invalid token"}.
+        # init_data:
+        #   instance:
+        #     existing_destinations_policy: update
+        #     destinations:
+        #       - Name: sales-assist-dest-aicore-srv-api
+        #         Description: Python AI backend
+        #         URL: ~{srv-api/srv-url}
+        #         Type: HTTP
+        #         ProxyType: Internet
+        #         Authentication: NoAuthentication
+        #         HTML5.ForwardAuthToken: true
+        # --- NEW (FIX): srv-api is now created by module sales-assist-dest-aicore-destination-content
+        #     with OAuth2UserTokenExchange (token exchanged for one issued to this app's XSUAA). ---
+
+  # XSUAA (application plan): defines scope/role collection and lets the Python service
+  # validate the JWT forwarded by the approuter.
+  - name: sales-assist-dest-aicore-xsuaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+
+  # SAP AI Core is NOT bound here: the backend reads it from the BTP destination 'aicore'
+  # through the Destination service above (create the destination in the cockpit - see DEPLOYMENT.md).
+
+  # Needed only when 'S4HANA' is an OnPremise destination (Cloud Connector)
+  - name: sales-assist-dest-aicore-connectivity
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: connectivity
+      service-plan: lite
+
+parameters:
+  enable-parallel-deployments: true

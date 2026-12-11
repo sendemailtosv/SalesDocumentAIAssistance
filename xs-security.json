@@ -1,0 +1,25 @@
+{
+  "xsappname": "sales-assist-dest-aicore",
+  "tenant-mode": "dedicated",
+  "description": "Security descriptor for the S/4HANA Sales Order AI Assistant",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.User",
+      "description": "Use the AI Assistant"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "AIChatUser",
+      "description": "AI Assistant user",
+      "scope-references": ["$XSAPPNAME.User"]
+    }
+  ],
+  "role-collections": [
+    {
+      "name": "AIChat_User",
+      "description": "AI Assistant user",
+      "role-template-references": ["$XSAPPNAME.AIChatUser"]
+    }
+  ]
+}
