@@ -44,7 +44,7 @@
 <text x="1080.0" y="32" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="bold" fill="#213B34" text-anchor="middle">Sales AI Assistance - Solution Architecture</text>
 <rect x="60" y="60" width="340" height="70" rx="6" fill="#F5F4F0" stroke="#213B34" stroke-width="1.6"/>
 <text x="230.0" y="90.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Business user</text>
-<text x="230.0" y="108.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">browser - signs in with single sign-on</text>
+<text x="230.0" y="108.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">browser - signs in with Azure Entra ID (SSO)</text>
 <rect x="20" y="160" width="1480" height="590" rx="8" fill="#F7FAF8" stroke="#006325" stroke-width="1.4"/>
 <text x="34" y="182" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">SAP BTP subaccount - Cloud Foundry environment</text>
 <rect x="40" y="190" width="1440" height="150" rx="8" fill="#FBFAF7" stroke="#213B34" stroke-width="1.4"/>
@@ -91,6 +91,7 @@
 <text x="210.0" y="621.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">XSUAA - plan application</text>
 <text x="210.0" y="639.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">scope $XSAPPNAME.User</text>
 <text x="210.0" y="657.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">role template AIChatUser</text>
+<text x="210.0" y="675.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">role collection comes from IAS (trust)</text>
 <rect x="400" y="565" width="700" height="140" rx="6" fill="#D9E8E2" stroke="#006325" stroke-width="1.6"/>
 <text x="750.0" y="603.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Destination service - plan lite (destinations used by the app)</text>
 <text x="750.0" y="621.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">S4HANA: OnPremise, Basic or PrincipalPropagation, sap-client 100</text>
@@ -104,9 +105,17 @@
 <rect x="1800" y="160" width="340" height="620" rx="8" fill="#F3F8F4" stroke="#213B34" stroke-width="1.4"/>
 <text x="1814" y="182" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">4. External systems</text>
 <rect x="1820" y="200" width="300" height="105" rx="6" fill="#A1CEAD" stroke="#213B34" stroke-width="1.6"/>
-<text x="1970.0" y="238.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">SAP Cloud Identity Services (IAS)</text>
-<text x="1970.0" y="256.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">login and SSO for Work Zone</text>
-<text x="1970.0" y="274.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">SCIM /scim/Users: e-mail -&gt; userName</text>
+<text x="1970.0" y="224.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">SAP Cloud Identity Services (IAS)</text>
+<text x="1970.0" y="242.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">identity proxy: federates login to Entra ID</text>
+<text x="1970.0" y="260.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">AUTHORIZATION: roles / groups assigned here</text>
+<text x="1970.0" y="278.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">SCIM /scim/Users: e-mail -&gt; userName</text>
+<rect x="1820" y="45" width="300" height="70" rx="6" fill="#A1CEAD" stroke="#213B34" stroke-width="1.6"/>
+<text x="1970.0" y="66.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Microsoft Azure Entra ID</text>
+<text x="1970.0" y="84.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">AUTHENTICATION: corporate identity provider</text>
+<text x="1970.0" y="102.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">password, MFA, conditional access</text>
+<polyline points="1970,200 1970,115" fill="none" stroke="#213B34" stroke-width="1.8" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<text x="1985" y="140" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#006325" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">trusted federation</text>
+<text x="1985" y="157" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">SAML / OIDC</text>
 <rect x="1820" y="370" width="300" height="105" rx="6" fill="#A1CEAD" stroke="#213B34" stroke-width="1.6"/>
 <text x="1970.0" y="399.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">SAP AI Core</text>
 <text x="1970.0" y="417.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">Generative AI Hub - LLM</text>
@@ -120,10 +129,10 @@
 <text x="1970.0" y="714.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">API_SALES_ORDER_SRV</text>
 <text x="1970.0" y="732.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">API_SALES_QUOTATION_SRV</text>
 <polyline points="1970,610 1970,670" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
-<polyline points="400,95 1970,95 1970,200" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<polyline points="400,95 1650,95 1650,215 1820,215" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
 <circle cx="520" cy="95" r="11" fill="#006325"/>
 <text x="520" y="99.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
-<text x="536" y="99.5" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">sign in, SSO (identity provider of the subaccount)</text>
+<text x="536" y="99.5" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">sign in: Work Zone redirects to Cloud Identity Services (proxy) -&gt; Azure Entra ID</text>
 <polyline points="230,130 230,225" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
 <circle cx="230" cy="145" r="11" fill="#006325"/>
 <text x="230" y="149.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
@@ -187,6 +196,7 @@
 <text x="1080" y="900" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- Stateless back end: the browser returns the conversation context with each message.</text>
 <text x="1080" y="920" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- No database or queue; S/4HANA is the system of record.</text>
 <text x="1080" y="940" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- Local run only: AUTH_REQUIRED=false, SAP_LOCAL_TEST=true, destination S4HANA_LOCAL_TEST (never in CF).</text>
+<text x="1080" y="960" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- Authentication = Azure Entra ID. Authorization = roles assigned in Cloud Identity Services (IAS, proxy).</text>
 <g id="ov"></g></svg></div>
  <div id="cap"><div id="tag">READY</div><div><div id="n"></div><div id="txt">Press Play to follow one chat message through the architecture.</div></div></div>
  <div id="strip"></div>
@@ -194,7 +204,7 @@
 <script>
 var REQ="#00A33C", RES="#E07B00";
 var SEG={
- user_ias:[[400,95],[1970,95],[1970,200]],
+ user_ias:[[400,95],[1650,95],[1650,215],[1820,215]], ias_entra:[[1970,200],[1970,115]],
  user_wz:[[230,130],[230,225]], wz_app:[[480,272],[520,272]], app_fast:[[650,320],[650,395]],
  fast_xsuaa:[[600,490],[600,515],[210,515],[210,565]], fast_svc:[[760,442],[800,442]], svc_int:[[1130,442],[1170,442]],
  int_dest:[[1250,490],[1250,515],[800,515],[800,565]], int_ias:[[1460,410],[1530,410],[1530,252],[1820,252]],
@@ -203,18 +213,20 @@ var SEG={
 };
 var BOX={user:[60,60,340,70], wz:[60,225,420,95], app:[520,225,460,95], fast:[430,395,330,95], svc:[800,395,330,95],
  integ:[1170,395,290,95], xsuaa:[60,565,300,140], dest:[400,565,700,140], conn:[1140,565,320,140],
- ias:[1820,200,300,105], ai:[1820,370,300,105], cc:[1820,540,300,70], s4:[1820,670,300,80]};
+ ias:[1820,200,300,105], entra:[1820,45,300,70], ai:[1820,370,300,105], cc:[1820,540,300,70], s4:[1820,670,300,80]};
 function R(n){return SEG[n].slice().reverse();}
 function rq(p,box,t){return {k:"req",paths:p,box:box,text:t};}
 function rs(p,box,t){return {k:"res",paths:p,box:box,text:t};}
 
 var HEAD=[
- rq([SEG.user_ias],"ias","SIGN-IN: the user opens SAP Build Work Zone. The browser is sent to SAP Cloud Identity Services (IAS), the identity provider of the subaccount, to sign in with single sign-on."),
- rs([R("user_ias")],"user","IAS has checked the user's credentials and returns a signed-in session (SSO token) to the browser. From now on Work Zone, the approuter and the back end know who is calling."),
+ rq([SEG.user_ias],"ias","SIGN-IN: the user opens SAP Build Work Zone. The browser is redirected to SAP Cloud Identity Services (IAS). IAS is the identity proxy of the subaccount: it keeps no passwords and hands the login over to the corporate identity provider."),
+ rq([SEG.ias_entra],"entra","AUTHENTICATION: IAS forwards the login to Azure Entra ID, which checks who the user is (password, multi-factor, conditional access)."),
+ rs([R("ias_entra")],"ias","Entra ID confirms the identity and returns a signed assertion (SAML / OpenID Connect) to IAS."),
+ rs([R("user_ias")],"user","AUTHORIZATION: IAS adds what the user may do - the roles / groups assigned to this user in Cloud Identity Services, which BTP maps to the role collection AIChat_User (scope User). The signed-in session (SSO token) goes back to the browser. From now on Work Zone, the approuter and the back end know who is calling and what the user may do."),
  rq([SEG.user_wz],"wz","The user opens the AI Assistant tile and types a question. The UI5 app sends it as POST /chat, together with the saved conversation context."),
  rq([SEG.wz_app],"app","The managed approuter (HTML5 runtime) receives the call. xs-app.json routes /chat to the destination srv-api."),
  rq([SEG.app_fast],"fast","The approuter exchanges the user's token (OAuth2UserTokenExchange) and forwards the request to the Python application on Cloud Foundry."),
- rq([SEG.fast_xsuaa],"xsuaa","require_auth validates the JWT with the XSUAA binding: signature, expiry and the scope User. Otherwise the answer is 401 / 403.")
+ rq([SEG.fast_xsuaa],"xsuaa","require_auth validates the JWT with the XSUAA binding: signature, expiry and the scope User (the role collection assigned through IAS). Otherwise the answer is 401 / 403.")
 ];
 var TAIL=[
  rs([R("svc_int")],"svc","The service layer turns the data into a readable answer and adds quick-reply suggestions."),
@@ -223,7 +235,7 @@ var TAIL=[
  rs([R("wz_app")],"wz","...to the UI5 app in SAP Build Work Zone."),
  rs([R("user_wz")],"user","The answer appears as a chat bubble. The browser keeps the context for the next question (for example 'repeat').")
 ];
-var REQ4=HEAD.slice(2);   // the request path without the sign-in (steps 3-6: tile, approuter, forward, JWT check)
+var REQ4=HEAD.slice(4);   // the request path without the sign-in (steps 5-8: tile, approuter, forward, JWT check)
 function withText(st,t){return {k:st.k,paths:st.paths,box:st.box,text:t};}
 // reading something from S/4HANA through destination, Connectivity proxy and Cloud Connector, and the way back
 function s4read(what,back){return [

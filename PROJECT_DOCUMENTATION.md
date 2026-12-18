@@ -31,7 +31,9 @@ business rules (what to ask next, defaults, validation) are plain Python.
 
 ```mermaid
 flowchart LR
-    U["User browser<br/>SAP Build Work Zone"] --> AR["Managed approuter<br/>xs-app.json"]
+    U["User browser<br/>SAP Build Work Zone"] -->|"sign in"| IASP["SAP Cloud Identity Services (IAS)<br/>identity proxy + AUTHORIZATION<br/>roles / groups assigned here"]
+    IASP -->|"federated login<br/>SAML / OIDC"| ENTRA["Azure Entra ID<br/>AUTHENTICATION<br/>password, MFA"]
+    U --> AR["Managed approuter<br/>xs-app.json"]
     AR -->|"route /chat<br/>destination srv-api<br/>OAuth2UserTokenExchange"| API["Python FastAPI app<br/>Cloud Foundry<br/>main.py"]
     AR -->|"other routes"| H5["HTML5 App Repository<br/>UI5 app"]
 
@@ -55,7 +57,7 @@ BTP services and resources (from `mta.yaml`):
 
 | Resource | Service / plan | Purpose |
 |---|---|---|
-| `sales-assist-dest-aicore-xsuaa` | xsuaa / application | Scope `$XSAPPNAME.User`, role collection `AIChat_User`; validates the user's JWT |
+| `sales-assist-dest-aicore-xsuaa` | xsuaa / application | Scope `$XSAPPNAME.User`, role collection `AIChat_User` (assigned to users through IAS); validates the user's JWT. Trusts IAS, not Entra ID directly |
 | `sales-assist-dest-aicore-destination` | destination / lite | Holds the `srv-api` destination; read by the backend for `S4HANA`, `aicore`, IAS |
 | `sales-assist-dest-aicore-connectivity` | connectivity / lite | Proxy to the Cloud Connector for `OnPremise` destinations |
 | `sales-assist-dest-aicore-html5-repo-host` | html5-apps-repo / app-host | Stores the UI5 app for the managed approuter |
@@ -181,7 +183,8 @@ to `chat`, keeps the returned `context`, shows chips and the typing indicator), 
  Browser (UI5 Main.controller.js)  POST chat  {message, context}
         |
         v
- Managed approuter (Work Zone)     authenticates user (XSUAA) ; route ^/chat -> destination
+ Managed approuter (Work Zone)     user already signed in: Entra ID (authentication) via IAS proxy (roles);
+        |                          route ^/chat -> destination
         |                          sales-assist-dest-aicore-srv-api  (OAuth2UserTokenExchange, timeout 120 s)
         v
  FastAPI  main.py  POST /chat      Depends(require_auth)  -> sap-xssec validates JWT + scope
@@ -259,7 +262,7 @@ sequenceDiagram
 | # | Step | Code | External call |
 |---|---|---|---|
 | 1 | User types a message; the controller posts `{message, context}` to the relative URL `chat` | `Main.controller.js` `_send` | - |
-| 2 | Managed approuter authenticates the user and matches route `^/chat(.*)$` | `webapp/xs-app.json` | XSUAA login |
+| 2 | Managed approuter matches route `^/chat(.*)$`. The user signed in earlier: Work Zone redirects to SAP Cloud Identity Services (IAS, the identity proxy), which federates the login to **Azure Entra ID** (authentication: password, MFA). IAS then supplies the **authorization** (roles / groups assigned to the user, mapped to role collection `AIChat_User`) | `webapp/xs-app.json` | IAS -> Entra ID, XSUAA |
 | 3 | Approuter calls destination `sales-assist-dest-aicore-srv-api`, exchanges the user token for one valid for this app's XSUAA (OAuth2UserTokenExchange), waits up to 120 s | `mta.yaml` | Destination service |
 | 4 | FastAPI receives `POST /chat`; `require_auth` validates signature, audience, expiry, and scope `$XSAPPNAME.User` | `security_utils.py` | XSUAA keys (sap-xssec) |
 | 5 | `ChatbotService(user_token)` creates a per-request `SAPService` / `SAPAuth` and a lazy `LLMExtractor` | `chatbot_service.py` | - |
@@ -468,7 +471,12 @@ Custom header fields copied by default (technical name `ZZ1_<name>` in S/4HANA, 
 
 ## 11. Security
 
-* Authentication: managed approuter + XSUAA; the back end re-validates the JWT and the scope `$XSAPPNAME.User`
+* Authentication (who the user is): **Azure Entra ID**, the corporate identity provider (password, MFA, conditional access).
+  SAP Cloud Identity Services (IAS) is the **proxy** between BTP and Entra ID: it keeps no passwords and federates the login.
+* Authorization (what the user may do): roles / groups are assigned in **SAP Cloud Identity Services (IAS)** and mapped to the
+  BTP role collection `AIChat_User`, which grants the XSUAA scope `$XSAPPNAME.User`. To give or remove access, change the
+  assignment in IAS - not in the code and not in Entra ID.
+* Managed approuter + XSUAA: the back end re-validates the JWT and the scope `$XSAPPNAME.User`
   (role collection `AIChat_User`). `AUTH_REQUIRED=true` fails closed when XSUAA is not bound on Cloud Foundry.
 * No secrets in code: S/4HANA, AI Core and IAS credentials live in BTP destinations; local runs use `.env` / `default-env.json` (not deployed).
 * Per-user isolation: `ChatbotService`, `SAPService` and the S/4HANA session (cookies, CSRF token) are created per request.

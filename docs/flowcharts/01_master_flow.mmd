@@ -13,7 +13,7 @@ flowchart TD
     end
 
     subgraph L2["2. Managed approuter and BTP"]
-        B1["Approuter: user signed in via XSUAA"]
+        B1["Approuter: user already signed in<br/>Entra ID = authentication, IAS proxy = roles"]
         B2["xs-app.json route ^/chat<br/>destination sales-assist-dest-aicore-srv-api<br/>OAuth2UserTokenExchange<br/>timeout 120 s so slow S/4HANA calls do not give HTTP 504"]
         B1 --> B2
     end

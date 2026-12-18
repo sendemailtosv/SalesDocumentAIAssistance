@@ -21,7 +21,7 @@ flowchart LR
     subgraph DEST["BTP destinations and services"]
         direction TB
         D0["srv-api destination<br/>OAuth2UserTokenExchange, timeout 120000 ms"]:::dest
-        D1["XSUAA<br/>JWT check, service tokens"]:::dest
+        D1["XSUAA<br/>JWT check, service tokens<br/>role collection assigned via IAS"]:::dest
         D2["Destination service<br/>destination-configuration API"]:::dest
         D3["destination aicore<br/>OAuth2ClientCredentials<br/>URL headers: model, resource group, deployment id"]:::dest
         D4["destination S4HANA<br/>Basic or PrincipalPropagation<br/>ProxyType Internet or OnPremise, sap-client"]:::dest
@@ -34,7 +34,7 @@ flowchart LR
         E1["SAP AI Core<br/>Generative AI Hub<br/>model from AICORE_MODEL_NAME"]:::ext
         E2["Cloud Connector"]:::ext
         E3["S/4HANA<br/>API_SALES_ORDER_SRV<br/>API_SALES_QUOTATION_SRV"]:::ext
-        E4["IAS tenant<br/>SCIM Users"]:::ext
+        E4["IAS tenant - identity proxy<br/>roles / authorization, SCIM Users<br/>login federated to Azure Entra ID"]:::ext
     end
 
     P1 --> D0

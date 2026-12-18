@@ -4,7 +4,7 @@
 <text x="1080.0" y="32" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="bold" fill="#213B34" text-anchor="middle">Sales AI Assistance - Solution Architecture</text>
 <rect x="60" y="60" width="340" height="70" rx="6" fill="#F5F4F0" stroke="#213B34" stroke-width="1.6"/>
 <text x="230.0" y="90.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Business user</text>
-<text x="230.0" y="108.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">browser - signs in with single sign-on</text>
+<text x="230.0" y="108.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">browser - signs in with Azure Entra ID (SSO)</text>
 <rect x="20" y="160" width="1480" height="590" rx="8" fill="#F7FAF8" stroke="#006325" stroke-width="1.4"/>
 <text x="34" y="182" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">SAP BTP subaccount - Cloud Foundry environment</text>
 <rect x="40" y="190" width="1440" height="150" rx="8" fill="#FBFAF7" stroke="#213B34" stroke-width="1.4"/>
@@ -51,6 +51,7 @@
 <text x="210.0" y="621.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">XSUAA - plan application</text>
 <text x="210.0" y="639.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">scope $XSAPPNAME.User</text>
 <text x="210.0" y="657.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">role template AIChatUser</text>
+<text x="210.0" y="675.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">role collection comes from IAS (trust)</text>
 <rect x="400" y="565" width="700" height="140" rx="6" fill="#D9E8E2" stroke="#006325" stroke-width="1.6"/>
 <text x="750.0" y="603.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Destination service - plan lite (destinations used by the app)</text>
 <text x="750.0" y="621.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">S4HANA: OnPremise, Basic or PrincipalPropagation, sap-client 100</text>
@@ -64,9 +65,17 @@
 <rect x="1800" y="160" width="340" height="620" rx="8" fill="#F3F8F4" stroke="#213B34" stroke-width="1.4"/>
 <text x="1814" y="182" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="bold" fill="#006325" text-anchor="start">4. External systems</text>
 <rect x="1820" y="200" width="300" height="105" rx="6" fill="#A1CEAD" stroke="#213B34" stroke-width="1.6"/>
-<text x="1970.0" y="238.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">SAP Cloud Identity Services (IAS)</text>
-<text x="1970.0" y="256.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">login and SSO for Work Zone</text>
-<text x="1970.0" y="274.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">SCIM /scim/Users: e-mail -&gt; userName</text>
+<text x="1970.0" y="224.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">SAP Cloud Identity Services (IAS)</text>
+<text x="1970.0" y="242.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">identity proxy: federates login to Entra ID</text>
+<text x="1970.0" y="260.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">AUTHORIZATION: roles / groups assigned here</text>
+<text x="1970.0" y="278.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">SCIM /scim/Users: e-mail -&gt; userName</text>
+<rect x="1820" y="45" width="300" height="70" rx="6" fill="#A1CEAD" stroke="#213B34" stroke-width="1.6"/>
+<text x="1970.0" y="66.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">Microsoft Azure Entra ID</text>
+<text x="1970.0" y="84.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">AUTHENTICATION: corporate identity provider</text>
+<text x="1970.0" y="102.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">password, MFA, conditional access</text>
+<polyline points="1970,200 1970,115" fill="none" stroke="#213B34" stroke-width="1.8" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<text x="1985" y="140" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#006325" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">trusted federation</text>
+<text x="1985" y="157" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">SAML / OIDC</text>
 <rect x="1820" y="370" width="300" height="105" rx="6" fill="#A1CEAD" stroke="#213B34" stroke-width="1.6"/>
 <text x="1970.0" y="399.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#213B34" text-anchor="middle">SAP AI Core</text>
 <text x="1970.0" y="417.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">Generative AI Hub - LLM</text>
@@ -80,10 +89,10 @@
 <text x="1970.0" y="714.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">API_SALES_ORDER_SRV</text>
 <text x="1970.0" y="732.0" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="middle">API_SALES_QUOTATION_SRV</text>
 <polyline points="1970,610 1970,670" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
-<polyline points="400,95 1970,95 1970,200" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
+<polyline points="400,95 1650,95 1650,215 1820,215" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
 <circle cx="520" cy="95" r="11" fill="#006325"/>
 <text x="520" y="99.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
-<text x="536" y="99.5" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">sign in, SSO (identity provider of the subaccount)</text>
+<text x="536" y="99.5" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="normal" fill="#213B34" text-anchor="start" stroke="#FFFFFF" stroke-width="5" paint-order="stroke" stroke-linejoin="round">sign in: Work Zone redirects to Cloud Identity Services (proxy) -&gt; Azure Entra ID</text>
 <polyline points="230,130 230,225" fill="none" stroke="#213B34" stroke-width="1.8" marker-end="url(#ah)"/>
 <circle cx="230" cy="145" r="11" fill="#006325"/>
 <text x="230" y="149.5" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
@@ -147,4 +156,5 @@
 <text x="1080" y="900" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- Stateless back end: the browser returns the conversation context with each message.</text>
 <text x="1080" y="920" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- No database or queue; S/4HANA is the system of record.</text>
 <text x="1080" y="940" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- Local run only: AUTH_REQUIRED=false, SAP_LOCAL_TEST=true, destination S4HANA_LOCAL_TEST (never in CF).</text>
+<text x="1080" y="960" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="normal" fill="#213B34" text-anchor="start">- Authentication = Azure Entra ID. Authorization = roles assigned in Cloud Identity Services (IAS, proxy).</text>
 </svg>
