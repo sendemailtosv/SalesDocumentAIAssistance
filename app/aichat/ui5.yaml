@@ -10,3 +10,5 @@ server:
         backend:
           - path: /chat
             url: http://localhost:8000
+          - path: /me
+            url: http://localhost:8000

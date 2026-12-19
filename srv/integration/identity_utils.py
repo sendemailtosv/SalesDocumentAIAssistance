@@ -44,6 +44,26 @@ def token_email(token: Optional[str]) -> Optional[str]:
     return user_name if "@" in user_name else None
 
 
+def token_display_name(token: Optional[str]) -> Optional[str]:
+    """NEW: the user's full name for the greeting: given_name + family_name of the JWT, else 'name', else made from the
+    e-mail / login ('first.last@x.com' -> 'First Last'). The token was already validated by require_auth."""
+    if not token:
+        return None
+    try:
+        seg = token.split(".")[1]
+        claims = json.loads(base64.urlsafe_b64decode(seg + "=" * (-len(seg) % 4)))
+    except Exception:
+        return None
+    full = " ".join(str(claims.get(k) or "").strip() for k in ("given_name", "family_name")).strip()
+    if not full:
+        full = str(claims.get("name") or "").strip()
+    if not full:
+        ident = str(claims.get("email") or claims.get("user_name") or "").split("@")[0]
+        parts = [p for p in ident.replace("_", ".").replace("-", ".").split(".") if p and not p.isdigit()]
+        full = " ".join(p.capitalize() for p in parts)
+    return full[:80] or None
+
+
 def _find_key(node: Any, key: str) -> Optional[str]:
     """First non-empty value of `key` anywhere in a (nested) SCIM resource."""
     if isinstance(node, dict):

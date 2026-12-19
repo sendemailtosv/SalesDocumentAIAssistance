@@ -96,6 +96,20 @@ class ChatbotService:
                 if answered is not None:
                     return answered
 
+            # NEW: the user is answering "Shall I create a sales order from quotation X?"
+            offered = recent_quotes.offered_quote(context)
+            if offered:
+                if order_flow.is_yes(user_message):
+                    return self.handle_create_sales_order({"quote_id": offered}, f"Create an order from quotation {offered}")
+                if order_flow.is_no(user_message):
+                    return ChatbotResponse(message="Okay, I won't create an order from that quotation.", success=True,
+                                           suggestions=["Show open quotations", "Create a sales order"])
+
+            # NEW: "fetch the recent open quote and create an order for it": fetch the quotation, then ask to confirm
+            chained = recent_quotes.parse_chained(user_message)
+            if chained:
+                return self.handle_recent_quotations(chained, user_message)
+
             quote_req = recent_quotes.parse_quote_request(user_message)
             if quote_req:
                 return self.handle_recent_quotations(quote_req, user_message)
@@ -267,6 +281,12 @@ class ChatbotService:
             message = recent_quotes.list_message(quotes, result["total"], req, created_by, mine_unfiltered)
         if not req["open"]:
             chips.append("Show open quotations")
+        # NEW: chained request ("... and create an order for it"): ask the user to confirm the order for the newest quotation
+        if req.get("then_order"):
+            top = quotes[0]
+            return ChatbotResponse(message=message + recent_quotes.offer_text(top) + type_note, success=True, data=result,
+                                   suggestions=["Yes", "No", f"Create an order from quotation {top.get('SalesQuotation')}"][:2],
+                                   context=recent_quotes.offer_context(req, top.get("SalesQuotation")))
         return ChatbotResponse(message=message + type_note, success=True, data=result, suggestions=chips,
                                context=recent_quotes.list_context(req))
 

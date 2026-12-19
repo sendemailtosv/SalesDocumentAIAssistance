@@ -16,6 +16,7 @@ A chat assistant, embedded in **SAP Build Work Zone**, that talks to **S/4HANA**
 | Create a sales order **with reference to a quotation** | "Create a sales order" -> asks for the quotation number |
 | Show recent orders, with or without item details | "get me orders from past 10 days", "item details of each of the above orders" |
 | Show "my" orders | "get my recent order" |
+| **Fetch a quotation and create the order in one sentence** (NEW): the newest (open) quotation is fetched, then the user is asked to confirm | "fetch the recent open quote and create an order for it" -> (type question) -> quotation shown -> "Shall I create a sales order from quotation 2000123456?" -> "yes" starts the normal create-order dialogue |
 | List quotations (latest, N, mine, open = no sales order yet). **Asks which type first**: the types starting with Z and their descriptions are read from S/4HANA | "show my open quotes" -> "Which type of open quotations?" -> "2" or "ZQT1" or "all types" |
 | Check an order's status / details (incl. referenced quotation) | "check status of order 3000000030" |
 
@@ -343,6 +344,8 @@ filter) and the reply says so. A single latest order also triggers `GET A_SalesO
 ### 6.6a Quotation lists and the type question
 
 `handle_recent_quotations` serves "latest quote", "5 quotes", "my quotes" and "open quotes" (no sales order yet, by `SAP_QUOTE_OPEN_FILTER`). No AI call is used.
+
+**Chained request (NEW, 1.3.8):** a sentence such as "fetch the recent open quote and create an order for it" is recognised by `recent_quotes.parse_chained` (a quotation word in the first part, "create / place ... order" in the second part referring back with "it / that / from it", and no quotation number given). The newest matching quotation is read (count 1; the quotation-type question is asked first as usual and the chained flag is kept in the context), shown, and the assistant asks "Shall I create a sales order from quotation X?". The offered number travels in the context (`offer`, digits only, checked on return). "yes" starts the create-order dialogue for that quotation (the usual checks of the quotation and the questions for missing fields follow); "no" ends it. Sentences with a quotation number, or without a back-reference, are not treated as chained and behave as before.
 **Every quotation list first asks which type of quotation is meant** (`SAP_QUOTE_ASK_TYPE=false` switches this off):
 
 | Step | What happens | Call |
@@ -508,3 +511,7 @@ Raise the version in `mta.yaml` and `webapp/manifest.json` for every UI change s
 * "My orders" depends on the IAS `userName` equalling the S/4HANA user id.
 * The direct (no quotation) order logic is kept but switched off.
 * `pyproject.toml` still shows version 1.0.0; the deployed version is the MTA version.
+
+### Greeting (1.3.9)
+
+On launch the assistant greets the logged-in user by full name and time of day ("Good morning / afternoon / evening, <name>!"), asks "What can I help you with today?", lists what it can do, and writes the message live (typewriter effect). The name comes from `GET /me` (same XSUAA authentication as `/chat`; `given_name` + `family_name` of the JWT, else `name`, else made from the e-mail). The time of day is the browser's local time. If `/me` does not answer within 2.5 s the greeting is shown without a name. A message sent while the text is still being written shows the rest at once. The approuter route `^/me$` was added to `xs-app.json`.

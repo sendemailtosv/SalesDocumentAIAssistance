@@ -46,7 +46,9 @@ sap.ui.define([
                 }.bind(this)
             });
 
-            this._showWelcome();
+            // --- OLD: this._showWelcome(); ---
+            // --- NEW (1.4.1): greeting with the logged-in user's full name and the time of day ---
+            this._startWelcome();
             // let the user type right away
             setTimeout(function () { this.byId("userInput").focus(); }.bind(this), 300);
         },
@@ -85,9 +87,11 @@ sap.ui.define([
             this._removeTyping();
             this._removeChips();
             this._removeForm();
+            this._cancelTyping();
             this.byId("chatMessages").destroyItems();
             this._setBusy(false);
-            this._showWelcome();
+            // --- OLD: this._showWelcome(); ---
+            this._showWelcome(this._userName);
         },
 
         // ------------------------------------------------------------------ sending
@@ -95,6 +99,7 @@ sap.ui.define([
             if (this._bBusy) {
                 return;
             }
+            this._finishTyping();   // NEW: show the rest of a message that is still being written
             this._removeChips();
             this._removeForm();   // NEW: the form belongs to the last bot message
             this._addMessage("user", sDisplayText || sText);
@@ -159,21 +164,87 @@ sap.ui.define([
         },
 
         // ------------------------------------------------------------------ rendering
-        _showWelcome: function () {
-            this._addMessage("bot",
-                // --- OLD: "... **create sales orders** (directly or with reference to a quotation), ..." ---
-                "Hi! I'm your Sales Order assistant. I can **create sales orders** (from a " +
-                "quotation), **check the status of an order**, **show your recent orders** " +
-                "(for example \"orders from the past 10 days\"), with their item details if you like, and " +
-                "**list quotations** (the latest, your own, or open ones with no sales order yet).\n\n" +
-                "What would you like to do?",
-                { chips: [
-                    { label: "Create a sales order", text: "Create a sales order" },
-                    { label: "Show my recent orders", text: "Show my recent orders" },
-                    { label: "Orders from the past 10 days", text: "Get me orders from the past 10 days" },
-                    { label: "Check order status", text: "Check order status" }
-                    // --- REMOVED chip: { label: "Get material price", ... } (feature never implemented) ---
-                ] });
+        // NEW (1.4.1): ask the backend who is logged in (GET /me), then greet. If it does not answer within 2.5 s
+        // (or fails) the greeting is shown without a name, so the app never waits on it.
+        _startWelcome: function () {
+            var that = this, bDone = false;
+            var fnShow = function (sName) {
+                if (bDone) { return; }
+                bDone = true;
+                that._userName = sName || "";
+                that._showWelcome(that._userName);
+            };
+            setTimeout(function () { fnShow(""); }, 2500);
+            $.ajax({
+                url: sap.ui.require.toUrl("sales/assistdestaicore/me"),
+                method: "GET",
+                success: function (o) { fnShow(o && typeof o.name === "string" ? o.name : ""); },
+                error: function () { fnShow(""); }
+            });
+        },
+
+        _greeting: function () {
+            var h = new Date().getHours();
+            return h < 12 ? "Good morning" : (h < 17 ? "Good afternoon" : "Good evening");
+        },
+
+        _showWelcome: function (sName) {
+            // --- OLD: "Hi! I'm your Sales Order assistant. I can **create sales orders** ... What would you like to do?" ---
+            // --- NEW: "Good morning, <full name>!" + what can I help with + what the assistant can do, written live ---
+            var sText = this._greeting() + (sName ? ", " + sName : "") + "! I'm your Sales Order assistant. " +
+                "**What can I help you with today?**\n\n" +
+                "Here is what I can do:\n" +
+                "\u2022 **Create a sales order** from a quotation\n" +
+                "\u2022 **Check the status** of an order\n" +
+                "\u2022 **Show your recent orders**, with item details if you like (e.g. \"orders from the past 10 days\")\n" +
+                "\u2022 **List quotations**: the latest, your own, or open ones with no sales order yet";
+            this._typeMessage(sText, [
+                { label: "Create a sales order", text: "Create a sales order" },
+                { label: "Show my recent orders", text: "Show my recent orders" },
+                { label: "Orders from the past 10 days", text: "Get me orders from the past 10 days" },
+                { label: "Check order status", text: "Check order status" }
+                // --- REMOVED chip: { label: "Get material price", ... } (feature never implemented) ---
+            ]);
+        },
+
+        /** NEW: "live writing": a bot message that is typed out character by character, then gets its chips. */
+        _typeMessage: function (sText, aChips) {
+            this._cancelTyping();
+            var oFt = this._addMessage("bot", "");
+            var that = this, i = 0, nStep = 3;
+            var oState = { ft: oFt, text: sText, chips: aChips, timer: null };
+            this._typing = oState;
+            oState.timer = setInterval(function () {
+                i += nStep;
+                if (i >= sText.length) {
+                    that._finishTyping();
+                    return;
+                }
+                var sPart = sText.slice(0, i);
+                if ((sPart.match(/\*\*/g) || []).length % 2) {
+                    sPart += "**";      // keep an unfinished **bold** from showing the asterisks
+                }
+                oFt.setHtmlText(that._toHtml(sPart + "\u258D"));   // block cursor at the end
+                that._scrollToBottom();
+            }, 20);
+        },
+
+        /** Show the whole text at once (also used when the user sends something while it is still being written). */
+        _finishTyping: function () {
+            var o = this._typing;
+            if (!o) { return; }
+            clearInterval(o.timer);
+            this._typing = null;
+            o.ft.setHtmlText(this._toHtml(o.text));
+            if (o.chips && o.chips.length) { this._addChips(o.chips); }
+            this._scrollToBottom();
+        },
+
+        _cancelTyping: function () {
+            if (this._typing) {
+                clearInterval(this._typing.timer);
+                this._typing = null;
+            }
         },
 
         /** Adds a chat bubble (role 'bot' | 'user') and scrolls to it. */
@@ -182,10 +253,11 @@ sap.ui.define([
             var bBot = sRole === "bot";
             var oBox = this.byId("chatMessages");
 
+            var oFt = new FormattedText({ htmlText: this._toHtml(sText), convertLinksToAnchorTags: "All" });
             var oBubble = new VBox({
                 renderType: "Bare",
                 items: [
-                    new FormattedText({ htmlText: this._toHtml(sText), convertLinksToAnchorTags: "All" }),
+                    oFt,
                     new Text({
                         text: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
                         wrapping: false
@@ -214,6 +286,7 @@ sap.ui.define([
                 this._addChips(mOptions.chips);
             }
             this._scrollToBottom();
+            return oFt;   // NEW: the typewriter updates this text while it writes
         },
 
         /** NEW: a collapsible form under the last bot message. One input per optional field, filled with the value

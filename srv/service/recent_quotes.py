@@ -108,12 +108,63 @@ def parse_quote_request(text: str) -> Optional[Dict[str, Any]]:
     return build_request(days, count, mine, open_only)
 
 
+# --- NEW: ONE sentence that asks for a quotation AND an order for it: "fetch the recent open quote and create an
+#     order for it". It used to go to the model as a plain "create order" with no quotation number, and the assistant
+#     asked for the number. Now the quotation is fetched first and the user is asked to confirm the order. ---
+_CHAIN_RE = re.compile(
+    r"^(?P<head>.*?)[\s,;]*(?:\band\b|\bthen\b|\band\s+then\b|,)\s*(?:please\s+)?(?:to\s+)?"
+    r"(?:create|place|make|raise|book)\b(?P<tail>.*)$", re.I | re.S)
+_REFERS_BACK_RE = re.compile(r"\b(it|that|this|them|the\s+(?:same\s+)?(?:quot(?:e|ation)|one))\b|\bfrom\s+(?:it|that|this)\b", re.I)
+
+
+def parse_chained(text: str) -> Optional[Dict[str, Any]]:
+    """'fetch recent open quote and create order for it' -> the request for the quotation (newest one, count 1) with
+    then_order = True. None when the sentence is not of that kind (no number of a quotation is given, the order part
+    refers back to the quotation)."""
+    t = text or ""
+    m = _CHAIN_RE.match(t)
+    if not m or re.search(r"\b\d{6,}\b", t):
+        return None
+    head, tail = m.group("head"), m.group("tail")
+    if not _QUOTE_RE.search(head) or not re.search(r"\border\b", tail, re.I) or not _REFERS_BACK_RE.search(tail):
+        return None
+    req = parse_quote_request(head)
+    if req is None:   # "get the quote and create an order for it": no word like latest / open, still the newest one
+        low = head.lower()
+        req = build_request(None, 1, bool(re.search(r"\b(my|mine|i)\b|\b(?:by|for)\s+me\b", low)), bool(_OPEN_RE.search(low)))
+    # one quotation only: the order is created from a single quotation
+    req = {**req, "count": 1, "details": True, "then_order": True}
+    return req
+
+
+_OFFER_RE = re.compile(r"\d{6,12}")   # a quotation number echoed by the browser: digits only, checked before use
+
+
+def offered_quote(context: Any) -> Optional[str]:
+    """The quotation the assistant offered to create an order for (from the echoed context), or None."""
+    if isinstance(context, dict) and context.get("flow") == "quote_list":
+        v = str(context.get("offer") or "")
+        if _OFFER_RE.fullmatch(v):
+            return v
+    return None
+
+
+def offer_text(q: Dict[str, Any]) -> str:
+    return (f"\n\nShall I create a sales order from quotation **{q.get('SalesQuotation')}**? "
+            "Reply **yes** to continue, or **no** to leave it.")
+
+
 # The scope of the last list is echoed through the conversation context (same idea as recent orders)
 LIST_FLOW = "quote_list"
 
 
 def list_context(req: Dict[str, Any]) -> Dict[str, Any]:
     return {"flow": LIST_FLOW, "days": req["days"], "count": req["count"], "mine": req["mine"], "open": req["open"]}
+
+
+def offer_context(req: Dict[str, Any], quote_id: str) -> Dict[str, Any]:
+    """NEW: list context plus the quotation the assistant offered to create an order for."""
+    return {**list_context(req), "offer": str(quote_id)}
 
 
 # ----------------------------------------------------------------------------- quotation type question (NEW)
@@ -131,7 +182,8 @@ def pick_context(req: Dict[str, Any], original: str) -> Dict[str, Any]:
     """Context while waiting for the type. Only the scope of the list is kept; the types themselves are read
     again from the system on the answer (the browser's copy of a context is never trusted for a filter value)."""
     return {"flow": PICK_FLOW, "days": req["days"], "count": req["count"], "mine": req["mine"],
-            "open": req["open"], "_last": (original or "")[:500]}
+            "open": req["open"], "_last": (original or "")[:500],
+            "then_order": bool(req.get("then_order"))}   # NEW: the chained "... and create an order for it"
 
 
 def request_from_pick_context(ctx: Dict[str, Any]) -> Dict[str, Any]:
@@ -141,7 +193,10 @@ def request_from_pick_context(ctx: Dict[str, Any]) -> Dict[str, Any]:
             return int(v) if v is not None and not isinstance(v, bool) else None
         except (TypeError, ValueError):
             return None
-    return build_request(_int(ctx.get("days")), _int(ctx.get("count")), bool(ctx.get("mine")), bool(ctx.get("open")))
+    req = build_request(_int(ctx.get("days")), _int(ctx.get("count")), bool(ctx.get("mine")), bool(ctx.get("open")))
+    if ctx.get("then_order") is True:   # NEW: still the chained request: one quotation, then offer the order
+        req = {**req, "count": 1, "details": True, "then_order": True}
+    return req
 
 
 def type_question(types: List[Dict[str, str]], req: Dict[str, Any], retry: bool = False) -> str:

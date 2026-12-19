@@ -92,6 +92,13 @@ def chat_endpoint(request: MessageRequest, user_token: Optional[str] = Depends(r
             detail=f"Internal server error: {str(e)}"
         )
    
+# NEW (1.4.1): who is logged in, for the greeting ("Good morning, <full name>"). Same authentication as /chat.
+@app.get("/me")
+def me_endpoint(user_token: Optional[str] = Depends(require_auth)):
+    from integration.identity_utils import token_display_name
+    return {"name": token_display_name(user_token) or ""}
+
+
 @app.get("/health")
 async def health_check():
     """Health check endpoint"""

@@ -3,6 +3,13 @@
   "authenticationMethod": "route",
   "routes": [
     {
+      "source": "^/me$",
+      "target": "/me",
+      "destination": "sales-assist-dest-aicore-srv-api",
+      "authenticationType": "xsuaa",
+      "csrfProtection": false
+    },
+    {
       "source": "^/chat(.*)$",
       "target": "/chat$1",
       "destination": "sales-assist-dest-aicore-srv-api",
