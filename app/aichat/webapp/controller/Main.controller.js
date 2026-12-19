@@ -207,15 +207,25 @@ sap.ui.define([
             ]);
         },
 
-        /** NEW: "live writing": a bot message that is typed out character by character, then gets its chips. */
+        /** NEW: "live writing": a bot message that is typed out one character at a time, then gets its chips.
+         *  SMOOTH: one character per step with a short natural pause after , . ! ? : and line breaks.
+         *  (OLD: 3 characters every 20 ms - it came out far too fast.) Change TYPE_MS to make it faster / slower. */
         _typeMessage: function (sText, aChips) {
             this._cancelTyping();
+            var TYPE_MS = 15;                      // delay per character (about 65 characters per second)
             var oFt = this._addMessage("bot", "");
-            var that = this, i = 0, nStep = 3;
+            var that = this, i = 0;
             var oState = { ft: oFt, text: sText, chips: aChips, timer: null };
             this._typing = oState;
-            oState.timer = setInterval(function () {
-                i += nStep;
+            var fnPause = function (c) {
+                if (c === "\n") { return 90; }
+                if (c === "." || c === "!" || c === "?" || c === ":") { return 110; }
+                if (c === ",") { return 45; }
+                return 0;
+            };
+            var fnStep = function () {
+                if (that._typing !== oState) { return; }          // finished or cancelled meanwhile
+                i += 1;
                 if (i >= sText.length) {
                     that._finishTyping();
                     return;
@@ -226,14 +236,16 @@ sap.ui.define([
                 }
                 oFt.setHtmlText(that._toHtml(sPart + "\u258D"));   // block cursor at the end
                 that._scrollToBottom();
-            }, 20);
+                oState.timer = setTimeout(fnStep, TYPE_MS + fnPause(sText.charAt(i - 1)));
+            };
+            oState.timer = setTimeout(fnStep, 250);              // a short beat before the first character
         },
 
         /** Show the whole text at once (also used when the user sends something while it is still being written). */
         _finishTyping: function () {
             var o = this._typing;
             if (!o) { return; }
-            clearInterval(o.timer);
+            clearTimeout(o.timer);
             this._typing = null;
             o.ft.setHtmlText(this._toHtml(o.text));
             if (o.chips && o.chips.length) { this._addChips(o.chips); }
@@ -242,7 +254,7 @@ sap.ui.define([
 
         _cancelTyping: function () {
             if (this._typing) {
-                clearInterval(this._typing.timer);
+                clearTimeout(this._typing.timer);
                 this._typing = null;
             }
         },
