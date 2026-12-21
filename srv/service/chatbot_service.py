@@ -385,6 +385,17 @@ class ChatbotService:
             ctx["draft"].update(extras)
             changed = changed + [k for k in extras if k not in changed]
 
+        # NEW (FIX): a clear NEW question while an order is being collected ("show me few open quotes", "my recent orders")
+        #     leaves the order flow. OLD: only the model could end the flow, and only for status / recent orders, so at the
+        #     confirm step such a sentence got "Sorry, I didn't catch that - say yes to create the order ...".
+        if not changed and not extras:
+            new_q = recent_quotes.parse_quote_request(text)
+            new_o = None if new_q else parse_recent_request(text)
+            if new_q or new_o:
+                result = self.handle_recent_quotations(new_q, text) if new_q else self.handle_recent_orders(new_o)
+                result.message = "Okay, I'll set the order aside for now.\n\n" + result.message
+                return result
+
         # not a simple answer -> let the LLM pull values out of the sentence
         need_llm = (
             (awaiting == "confirm" and not extras)                  # (yes / no were handled above; --- OLD: awaiting == "confirm" ---)
@@ -402,7 +413,8 @@ class ChatbotService:
             entities = details.get("entities", {})
             changed = order_flow.merge_entities(ctx, entities)
             # the user asked something else entirely -> leave the order flow
-            if not changed and intent in ("check_order_status", "list_recent_orders"):
+            # --- OLD: if not changed and intent in ("check_order_status", "list_recent_orders"):  (list_quotations missing) ---
+            if not changed and intent in ("check_order_status", "list_recent_orders", "list_quotations"):
                 result = self._route(intent, entities, text)
                 result.message = "Okay, I'll set the order aside for now.\n\n" + result.message
                 return result
